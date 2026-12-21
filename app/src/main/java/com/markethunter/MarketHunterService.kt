@@ -162,7 +162,12 @@ class MarketHunterService : AccessibilityService() {
                             )
                         }
 
-                        detectionOverlay?.update(boxes)
+                        val rotation = getSystemService(
+                            android.hardware.display.DisplayManager::class.java
+                        ).getDisplay(Display.DEFAULT_DISPLAY)?.rotation ?: 0
+                        detectionOverlay?.update(
+                            boxes, bitmap.width, bitmap.height, rotation
+                        )
 
                         val found = detections.count { it.detected }
                         Log.i(
