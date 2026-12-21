@@ -368,12 +368,27 @@ private object StickerColorDetector {
             }
 
             if (bestPixels > 0) {
+                val centerX = left + (bestLeft + bestRight) / 2
+                val centerY = top + (bestTop + bestBottom) / 2
+
                 results.add(
                     Candidate(
                         row + 1, bestPixels,
-                        left + bestLeft, top + bestTop,
-                        left + bestRight, top + bestBottom,
+                        centerX - 16, centerY - 14,
+                        centerX + 16, centerY + 14,
                         true
+                    )
+                )
+            } else {
+                val centerX = left + rw / 2
+                val centerY = top + rh / 2
+
+                results.add(
+                    Candidate(
+                        row + 1, 0,
+                        centerX - 16, centerY - 14,
+                        centerX + 16, centerY + 14,
+                        false
                     )
                 )
             }

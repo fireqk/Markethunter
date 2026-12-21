@@ -42,12 +42,15 @@ class DetectionOverlay(private val context: Context) {
                     Color.rgb(240, 65, 65)
                 }
 
+                val centerX = (box.left + box.right) / 2f
+                val centerY = (box.top + box.bottom) / 2f - 4f
+
                 canvas.drawRect(
                     RectF(
-                        (box.left + box.right) / 2f - (box.right - box.left) / 4f,
-                        (box.top + box.bottom) / 2f - (box.bottom - box.top) / 4f - 4f,
-                        (box.left + box.right) / 2f + (box.right - box.left) / 4f,
-                        (box.top + box.bottom) / 2f + (box.bottom - box.top) / 4f - 4f
+                        centerX - 16f,
+                        centerY - 14f,
+                        centerX + 16f,
+                        centerY + 14f
                     ),
                     paint
                 )
@@ -79,8 +82,25 @@ class DetectionOverlay(private val context: Context) {
     }
 
     fun update(newBoxes: List<Box>) {
-        boxes.clear()
-        boxes.addAll(newBoxes)
+        for (i in 0 until 3) {
+            val incoming = newBoxes.getOrNull(i) ?: continue
+
+            if (i < boxes.size) {
+                val previous = boxes[i]
+                boxes[i] = if (incoming.detected) {
+                    incoming
+                } else {
+                    previous.copy(detected = false)
+                }
+            } else {
+                boxes.add(incoming)
+            }
+        }
+
+        while (boxes.size > 3) {
+            boxes.removeAt(boxes.lastIndex)
+        }
+
         overlayView.invalidate()
     }
 
