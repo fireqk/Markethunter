@@ -25,7 +25,7 @@ class DetectionOverlay(private val context: Context) {
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 5f
+        strokeWidth = 2.5f
     }
 
     private val boxes = mutableListOf<Box>()
@@ -43,7 +43,12 @@ class DetectionOverlay(private val context: Context) {
                 }
 
                 canvas.drawRect(
-                    RectF(box.left, box.top, box.right, box.bottom),
+                    RectF(
+                        (box.left + box.right) / 2f - (box.right - box.left) / 4f,
+                        (box.top + box.bottom) / 2f - (box.bottom - box.top) / 4f - 4f,
+                        (box.left + box.right) / 2f + (box.right - box.left) / 4f,
+                        (box.top + box.bottom) / 2f + (box.bottom - box.top) / 4f - 4f
+                    ),
                     paint
                 )
             }

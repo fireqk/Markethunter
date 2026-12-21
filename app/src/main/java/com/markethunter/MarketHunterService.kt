@@ -28,6 +28,8 @@ class MarketHunterService : AccessibilityService() {
     private var lastBackAt = 0L
     private var active = false
     private var captureInProgress = false
+    private var lastOcrAt = 0L
+    private var ocrInProgress = false
 
     private var control: OverlayControl? = null
     private var detectionOverlay: DetectionOverlay? = null
@@ -115,7 +117,7 @@ class MarketHunterService : AccessibilityService() {
             }
 
             scheduleCapture()
-        }, 700L)
+        }, 180L)
     }
 
     private fun captureAndAnalyze() {
@@ -168,28 +170,43 @@ class MarketHunterService : AccessibilityService() {
                             "Проверено строк: ${detections.size}, цветных кандидатов: $found"
                         )
 
-                        recognizer.process(InputImage.fromBitmap(bitmap, 0))
-                            .addOnSuccessListener { visionText ->
-                                val text = visionText.text.lowercase()
-                                val inspectHint = listOf(
-                                    "коллекция",
-                                    "collection",
-                                    "rare",
-                                    "эпический",
-                                    "epic"
-                                ).any { text.contains(it) }
+                        val now = System.currentTimeMillis()
+                        if (!ocrInProgress && now - lastOcrAt >= 1500L) {
+                            lastOcrAt = now
+                            ocrInProgress = true
+                            try {
+                                recognizer.process(InputImage.fromBitmap(bitmap, 0))
+                                    .addOnSuccessListener { visionText ->
+                                        val text = visionText.text.lowercase()
+                                        val inspectHint = listOf(
+                                            "коллекция",
+                                            "collection",
+                                            "rare",
+                                            "эпический",
+                                            "epic"
+                                        ).any { text.contains(it) }
 
-                                if (inspectHint) {
-                                    tapBackArrow(bitmap.width, bitmap.height)
-                                }
-                            }
-                            .addOnFailureListener {
-                                Log.w("MarketHunter", "Ошибка распознавания текста", it)
-                            }
-                            .addOnCompleteListener {
+                                        if (inspectHint) {
+                                            tapBackArrow(bitmap.width, bitmap.height)
+                                        }
+                                    }
+                                    .addOnFailureListener {
+                                        Log.w("MarketHunter", "Ошибка распознавания текста", it)
+                                    }
+                                    .addOnCompleteListener {
+                                        bitmap.recycle()
+                                        ocrInProgress = false
+                                    }
+                            } catch (e: Exception) {
                                 bitmap.recycle()
-                                captureInProgress = false
+                                ocrInProgress = false
+                                Log.w("MarketHunter", "Ошибка запуска OCR", e)
                             }
+                        } else {
+                            bitmap.recycle()
+                        }
+
+                        captureInProgress = false
                     }
 
                     override fun onFailure(errorCode: Int) {
@@ -224,6 +241,7 @@ class MarketHunterService : AccessibilityService() {
     }
 }
 
+
 private object StickerColorDetector {
     data class Candidate(
         val row: Int,
@@ -238,20 +256,18 @@ private object StickerColorDetector {
     fun detect(bitmap: Bitmap): List<Candidate> {
         val w = bitmap.width
         val h = bitmap.height
-
         val laneLeft = (w * 0.685f).toInt()
         val laneRight = (w * 0.765f).toInt()
         val firstRowTop = (h * 0.435f).toInt()
         val rowHeight = (h * 0.115f).toInt()
-
         val results = mutableListOf<Candidate>()
+        val hsv = FloatArray(3)
 
-        for (row in 0 until 5) {
+        for (row in 0 until 3) {
             val top = firstRowTop + row * rowHeight
             val bottom = min(h, top + rowHeight)
             val left = max(0, laneLeft)
             val right = min(w, laneRight)
-
             val rw = right - left
             val rh = bottom - top
 
@@ -261,21 +277,26 @@ private object StickerColorDetector {
 
             for (yy in 0 until rh) {
                 for (xx in 0 until rw) {
-                    val color = bitmap.getPixel(left + xx, top + yy)
-                    val hsv = FloatArray(3)
-                    Color.colorToHSV(color, hsv)
-                    mask[yy * rw + xx] = hsv[1] > 0.34f && hsv[2] > 0.30f
+                    Color.colorToHSV(bitmap.getPixel(left + xx, top + yy), hsv)
+                    mask[yy * rw + xx] =
+                        hsv[1] >= 0.43f && hsv[2] >= 0.25f
                 }
             }
 
             val seen = BooleanArray(mask.size)
+            val queue = IntArray(mask.size)
             var bestPixels = 0
+            var bestLeft = 0
+            var bestTop = 0
+            var bestRight = 0
+            var bestBottom = 0
 
             for (start in mask.indices) {
                 if (!mask[start] || seen[start]) continue
 
-                val queue = ArrayDeque<Int>()
-                queue.add(start)
+                var head = 0
+                var tail = 0
+                queue[tail++] = start
                 seen[start] = true
 
                 var count = 0
@@ -284,10 +305,10 @@ private object StickerColorDetector {
                 var maxX = 0
                 var maxY = 0
 
-                while (queue.isNotEmpty()) {
-                    val p = queue.removeFirst()
-                    val x = p % rw
-                    val y = p / rw
+                while (head < tail) {
+                    val pos = queue[head++]
+                    val x = pos % rw
+                    val y = pos / rw
 
                     count++
                     minX = min(minX, x)
@@ -295,43 +316,68 @@ private object StickerColorDetector {
                     maxX = max(maxX, x)
                     maxY = max(maxY, y)
 
-                    val neighbors = intArrayOf(
-                        if (x > 0) p - 1 else -1,
-                        if (x + 1 < rw) p + 1 else -1,
-                        if (y > 0) p - rw else -1,
-                        if (y + 1 < rh) p + rw else -1
-                    )
-
-                    for (n in neighbors) {
-                        if (n >= 0 && mask[n] && !seen[n]) {
+                    if (x > 0) {
+                        val n = pos - 1
+                        if (mask[n] && !seen[n]) {
                             seen[n] = true
-                            queue.add(n)
+                            queue[tail++] = n
+                        }
+                    }
+                    if (x + 1 < rw) {
+                        val n = pos + 1
+                        if (mask[n] && !seen[n]) {
+                            seen[n] = true
+                            queue[tail++] = n
+                        }
+                    }
+                    if (y > 0) {
+                        val n = pos - rw
+                        if (mask[n] && !seen[n]) {
+                            seen[n] = true
+                            queue[tail++] = n
+                        }
+                    }
+                    if (y + 1 < rh) {
+                        val n = pos + rw
+                        if (mask[n] && !seen[n]) {
+                            seen[n] = true
+                            queue[tail++] = n
                         }
                     }
                 }
 
                 val boxW = maxX - minX + 1
                 val boxH = maxY - minY + 1
-                val compact = boxW in 7..70 && boxH in 7..64
+                val area = boxW * boxH
+                val density = count.toFloat() / area.coerceAtLeast(1)
+                val ratio = boxW.toFloat() / boxH.coerceAtLeast(1)
 
-                if (count >= 18 && compact && count > bestPixels) {
+                val valid = count >= 35 &&
+                    boxW in 9..65 &&
+                    boxH in 9..55 &&
+                    density >= 0.12f &&
+                    ratio in 0.35f..2.8f
+
+                if (valid && count > bestPixels) {
                     bestPixels = count
+                    bestLeft = minX
+                    bestTop = minY
+                    bestRight = maxX + 1
+                    bestBottom = maxY + 1
                 }
             }
 
-            results.add(
-                Candidate(
-                    row + 1,
-                    bestPixels,
-                    left,
-                    top,
-                    right,
-                    bottom,
-                    bestPixels > 0
+            if (bestPixels > 0) {
+                results.add(
+                    Candidate(
+                        row + 1, bestPixels,
+                        left + bestLeft, top + bestTop,
+                        left + bestRight, top + bestBottom,
+                        true
+                    )
                 )
-            )
+            }
         }
-
         return results
     }
 }
