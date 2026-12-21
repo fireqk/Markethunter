@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Market Hunter</string>
+    <string name="accessibility_description">Анализирует экран рынка по команде пользователя и помогает вернуться из окна осмотра.</string>
+</resources>
