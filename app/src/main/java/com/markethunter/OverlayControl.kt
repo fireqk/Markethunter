@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.WindowManager
 import android.widget.Button
@@ -17,21 +18,25 @@ class OverlayControl(
     private val windowManager =
         context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
 
+    private var attached = false
+
     private val panel = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(12, 10, 12, 10)
-        setBackgroundColor(Color.rgb(28, 27, 43))
+        setPadding(16, 13, 16, 13)
+        background = rounded(Color.rgb(25, 24, 39), 20).apply {
+            setStroke(1, Color.rgb(75, 69, 105))
+        }
+        elevation = 12f
     }
 
     private val status = TextView(context).apply {
-        text = "MARKET HUNTER • ГОТОВ"
+        text = "MARKET HUNTER"
         textSize = 12f
         setTextColor(Color.WHITE)
         typeface = Typeface.DEFAULT_BOLD
-        setPadding(4, 4, 4, 10)
+        letterSpacing = 0.08f
+        setPadding(3, 2, 3, 12)
     }
-
-    private var attached = false
 
     init {
         panel.addView(status)
@@ -40,32 +45,60 @@ class OverlayControl(
             orientation = LinearLayout.HORIZONTAL
         }
 
-        buttons.addView(makeButton("Старт", "#397D55") {
-            onAction("start")
-        })
-        buttons.addView(makeButton("Пауза", "#A87528") {
-            onAction("pause")
-        })
-        buttons.addView(makeButton("Стоп", "#A83F49") {
-            onAction("stop")
-        })
+        buttons.addView(
+            makeButton("Старт", Color.rgb(39, 139, 91)) {
+                onAction("start")
+            },
+            buttonParams()
+        )
+
+        buttons.addView(
+            makeButton("Пауза", Color.rgb(174, 119, 39)) {
+                onAction("pause")
+            },
+            buttonParams()
+        )
+
+        buttons.addView(
+            makeButton("Стоп", Color.rgb(177, 61, 76)) {
+                onAction("stop")
+            },
+            buttonParams()
+        )
 
         panel.addView(buttons)
     }
 
+    private fun buttonParams(): LinearLayout.LayoutParams {
+        return LinearLayout.LayoutParams(0, 44, 1f).apply {
+            marginStart = 3
+            marginEnd = 3
+        }
+    }
+
     private fun makeButton(
         title: String,
-        color: String,
+        color: Int,
         action: () -> Unit
     ): Button {
         return Button(context).apply {
             text = title
-            textSize = 11f
+            textSize = 12f
+            isAllCaps = false
             setTextColor(Color.WHITE)
-            setBackgroundColor(Color.parseColor(color))
+            typeface = Typeface.DEFAULT_BOLD
+            background = rounded(color, 14)
+            setPadding(4, 0, 4, 0)
+            stateListAnimator = null
             setOnClickListener { action() }
         }
     }
+
+    private fun rounded(color: Int, radius: Int) =
+        GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = radius.toFloat()
+        }
 
     fun show() {
         if (attached) return
@@ -96,10 +129,12 @@ class OverlayControl(
 
     fun hide() {
         if (!attached) return
+
         try {
             windowManager.removeView(panel)
         } catch (_: Exception) {
         }
+
         attached = false
     }
 }

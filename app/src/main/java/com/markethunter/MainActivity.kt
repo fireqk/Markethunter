@@ -87,6 +87,13 @@ class MainActivity : AppCompatActivity() {
         addSpace(content, 18)
         content.addView(sectionTitle("Управление"))
 
+        content.addView(makeButton("Показать панель управления") {
+            prefs.edit()
+                .putBoolean("show_overlay_requested", true)
+                .apply()
+            refreshStatus()
+        })
+
         content.addView(makeButton("Запустить сканирование") {
             prefs.edit()
                 .putBoolean("enabled", true)

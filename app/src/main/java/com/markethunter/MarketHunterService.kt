@@ -61,6 +61,7 @@ class MarketHunterService : AccessibilityService() {
                             .putBoolean("paused", false)
                             .apply()
                         control?.setStatus("ОСТАНОВЛЕНО")
+                        control?.hide()
                         detectionOverlay?.hide()
                     }
                 }
@@ -94,6 +95,13 @@ class MarketHunterService : AccessibilityService() {
             if (!active) return@postDelayed
 
             val prefs = getSharedPreferences("mh", MODE_PRIVATE)
+            if (prefs.getBoolean("show_overlay_requested", false)) {
+                prefs.edit().putBoolean("show_overlay_requested", false).apply()
+                if (Settings.canDrawOverlays(this)) {
+                    control?.show()
+                }
+            }
+
             val enabled = prefs.getBoolean("enabled", false)
             val paused = prefs.getBoolean("paused", false)
 
