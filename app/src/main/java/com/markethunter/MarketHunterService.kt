@@ -183,16 +183,16 @@ class MarketHunterService : AccessibilityService() {
                                 recognizer.process(InputImage.fromBitmap(bitmap, 0))
                                     .addOnSuccessListener { visionText ->
                                         val text = visionText.text.lowercase()
+                                        Log.d("MarketHunter", "OCR: $text")
+
                                         val inspectHint = listOf(
-                                            "коллекция",
-                                            "collection",
-                                            "rare",
-                                            "эпический",
-                                            "epic"
+                                            "осмотр",
+                                            "inspect",
+                                            "inspection"
                                         ).any { text.contains(it) }
 
                                         if (inspectHint) {
-                                            tapBackArrow(bitmap.width, bitmap.height)
+                                            tapBackArrow()
                                         }
                                     }
                                     .addOnFailureListener {
@@ -226,23 +226,18 @@ class MarketHunterService : AccessibilityService() {
         }
     }
 
-    private fun tapBackArrow(width: Int, height: Int) {
+    private fun tapBackArrow() {
         val now = System.currentTimeMillis()
         if (now - lastBackAt < 1200L) return
 
         lastBackAt = now
 
-        val x = (width * 0.073f).toInt()
-        val y = (height * 0.085f).toInt()
-        val path = Path().apply {
-            moveTo(x.toFloat(), y.toFloat())
+        val success = performGlobalAction(GLOBAL_ACTION_BACK)
+        if (success) {
+            Log.i("MarketHunter", "Осмотр закрыт системной командой Назад")
+        } else {
+            Log.w("MarketHunter", "Не удалось выполнить команду Назад")
         }
-
-        val gesture = GestureDescription.Builder()
-            .addStroke(GestureDescription.StrokeDescription(path, 0, 60))
-            .build()
-
-        dispatchGesture(gesture, null, null)
     }
 }
 
@@ -373,8 +368,8 @@ private object StickerColorDetector {
             }
 
             if (bestPixels > 0) {
-                val centerX = left + (bestLeft + bestRight) / 2
-                val centerY = top + (bestTop + bestBottom) / 2
+                val centerX = left + rw / 2
+                val centerY = top + rh / 2
 
                 results.add(
                     Candidate(

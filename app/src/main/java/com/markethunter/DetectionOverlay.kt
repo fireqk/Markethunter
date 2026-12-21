@@ -9,7 +9,6 @@ import android.graphics.RectF
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
-import kotlin.math.sqrt
 
 class DetectionOverlay(private val context: Context) {
 
@@ -56,10 +55,10 @@ class DetectionOverlay(private val context: Context) {
 
                 canvas.drawRect(
                     RectF(
-                        centerX - 19f,
-                        centerY - 17f,
-                        centerX + 19f,
-                        centerY + 17f
+                        centerX - 28.5f,
+                        centerY - 25.5f,
+                        centerX + 28.5f,
+                        centerY + 25.5f
                     ),
                     paint
                 )
@@ -107,46 +106,15 @@ class DetectionOverlay(private val context: Context) {
         sourceHeight = height
         lastRotation = rotation
 
-        for (i in 0 until 3) {
-            val incoming = newBoxes.getOrNull(i) ?: continue
-
-            if (orientationChanged || i >= boxes.size) {
-                if (i < boxes.size) {
-                    boxes[i] = incoming
-                } else {
-                    boxes.add(incoming)
-                }
-                continue
+        if (orientationChanged || boxes.isEmpty()) {
+            boxes.clear()
+            for (i in 0 until 3) {
+                newBoxes.getOrNull(i)?.let { boxes.add(it) }
             }
-
-            val previous = boxes[i]
-
-            if (!incoming.detected) {
-                boxes[i] = previous.copy(detected = false)
-                continue
-            }
-
-            val oldX = (previous.left + previous.right) / 2f
-            val oldY = (previous.top + previous.bottom) / 2f
-            val newX = (incoming.left + incoming.right) / 2f
-            val newY = (incoming.top + incoming.bottom) / 2f
-
-            val dx = newX - oldX
-            val dy = newY - oldY
-            val distance = sqrt(dx * dx + dy * dy)
-
-            if (distance < 3f) {
-                boxes[i] = previous.copy(detected = true)
-            } else {
-                val smoothX = oldX + dx * 0.22f
-                val smoothY = oldY + dy * 0.22f
-
-                boxes[i] = Box(
-                    smoothX - 19f,
-                    smoothY - 17f,
-                    smoothX + 19f,
-                    smoothY + 17f,
-                    true
+        } else {
+            for (i in 0 until minOf(3, boxes.size, newBoxes.size)) {
+                boxes[i] = boxes[i].copy(
+                    detected = newBoxes[i].detected
                 )
             }
         }
