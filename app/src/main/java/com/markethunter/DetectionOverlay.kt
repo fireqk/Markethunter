@@ -56,9 +56,9 @@ class DetectionOverlay(private val context: Context) {
 
                 canvas.drawRect(
                     RectF(
-                        (centerX + 28.5f) * scaleX,
+                        (centerX - 57f) * scaleX,
                         (centerY - 40.5f) * scaleY,
-                        (centerX + 85.5f) * scaleX,
+                        (centerX) * scaleX,
                         (centerY + 10.5f) * scaleY
                     ),
                     paint

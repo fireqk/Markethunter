@@ -193,9 +193,15 @@ class MarketHunterService : AccessibilityService() {
                                                             ?: line.boundingBox
                                                             ?: continue
 
-                                                        StickerColorDetector.findBlueButton(
+                                                        val button = StickerColorDetector.findBlueButton(
                                                             bitmap, textBox
-                                                        )?.let { buttonBoxes.add(it) }
+                                                        )
+                                                        if (button != null) {
+                                                            buttonBoxes.add(button)
+                                                            Log.d("MarketHunter", "Синяя кнопка найдена: $button")
+                                                        } else {
+                                                            Log.d("MarketHunter", "Текст Купить найден, синяя кнопка не найдена: $textBox")
+                                                        }
                                                     }
                                                 }
                                             }
@@ -437,7 +443,7 @@ private object StickerColorDetector {
             val centerY = top + (bottom - top) / 2f
 
             // Точная область, совпадающая с видимой рамкой.
-            val frameLeft = (centerX + 28.5f).toInt()
+            val frameLeft = (centerX - 57f).toInt()
             val frameTop = (centerY - 40.5f).toInt()
             val frameRight = frameLeft + 57
             val frameBottom = frameTop + 51
