@@ -54,7 +54,7 @@ class MarketHunterService : AccessibilityService() {
         }
 
         val gesture = GestureDescription.Builder()
-            .addStroke(GestureDescription.StrokeDescription(path, 0, 100))
+            .addStroke(GestureDescription.StrokeDescription(path, 0, 300))
             .build()
 
         val callback = object : AccessibilityService.GestureResultCallback() {
@@ -276,7 +276,7 @@ class MarketHunterService : AccessibilityService() {
                                 if (!purchaseInProgress &&
                                     !refreshInProgress &&
                                     upper != null &&
-                                    detectionNow - lastRefreshAt >= 3000L
+                                    detectionNow - lastRefreshAt >= 5000L
                                 ) {
                                     val upperCenterX =
                                         (upper.left + upper.right) / 2f
@@ -317,7 +317,7 @@ class MarketHunterService : AccessibilityService() {
                                                     } else {
                                                         refreshInProgress = false
                                                     }
-                                                }, 1000L)
+                                                }, 300L)
                                             },
                                             afterCancelled = {
                                                 refreshInProgress = false
