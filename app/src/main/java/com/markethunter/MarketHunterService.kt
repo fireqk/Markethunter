@@ -10,6 +10,7 @@ import android.graphics.Path
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
 import android.view.Display
@@ -29,6 +30,7 @@ class MarketHunterService : AccessibilityService() {
     private var lastBackAt = 0L
     private var active = false
     private var captureInProgress = false
+    private var lastDetectionFinishedAt = 0L
     private var lastOcrAt = 0L
     private var ocrInProgress = false
 
@@ -118,7 +120,7 @@ class MarketHunterService : AccessibilityService() {
             }
 
             scheduleCapture()
-        }, 180L)
+        }, 80L)
     }
 
     private fun captureAndAnalyze() {
@@ -151,7 +153,21 @@ class MarketHunterService : AccessibilityService() {
                             return
                         }
 
+                        val detectStart = SystemClock.elapsedRealtime()
+                        val frameInterval = if (lastDetectionFinishedAt == 0L) {
+                            -1L
+                        } else {
+                            detectStart - lastDetectionFinishedAt
+                        }
+
                         val detections = StickerColorDetector.detect(bitmap)
+                        val detectTime = SystemClock.elapsedRealtime() - detectStart
+                        lastDetectionFinishedAt = SystemClock.elapsedRealtime()
+
+                        Log.i(
+                            "MarketHunter",
+                            "Производительность: анализ=${detectTime} мс, интервал=${frameInterval} мс"
+                        )
 
                         val boxes = detections.map { candidate ->
                             DetectionOverlay.Box(
