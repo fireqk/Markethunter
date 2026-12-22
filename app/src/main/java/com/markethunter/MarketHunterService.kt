@@ -250,6 +250,10 @@ class MarketHunterService : AccessibilityService() {
                             }
 
                             if (detectionNow - noDetectionSince >= 1200L) {
+                                Log.i(
+                                    "MarketHunter",
+                                    "REFRESH CHECK: ожидание=${detectionNow - noDetectionSince}мс, purchase=$purchaseInProgress, refresh=$refreshInProgress, upper=${detections.firstOrNull { it.row == 1 } != null}, интервал=${detectionNow - lastRefreshAt}мс"
+                                )
                                 purchaseGestureSent = false
 
                                 // Автообновление предложений каждые 3 секунды.
