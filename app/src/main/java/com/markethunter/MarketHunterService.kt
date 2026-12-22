@@ -334,7 +334,7 @@ class MarketHunterService : AccessibilityService() {
                                                         detectionOverlay?.setBoxesVisible(true)
                                                         refreshInProgress = false
                                                     }
-                                                }, 300L)
+                                                }, 100L)
                                             },
                                             afterCancelled = {
                                                 detectionOverlay?.setBoxesVisible(true)
