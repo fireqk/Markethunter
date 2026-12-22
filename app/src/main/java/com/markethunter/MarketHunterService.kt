@@ -150,6 +150,13 @@ class MarketHunterService : AccessibilityService() {
                             return
                         }
 
+                        val buttonBoxes = StickerColorDetector.detectButtons(bitmap)
+                        detectionOverlay?.updateButtons(buttonBoxes)
+                        Log.i(
+                            "MarketHunter",
+                            "Найдено синих кнопок: ${buttonBoxes.size}"
+                        )
+
                         val detections = StickerColorDetector.detect(bitmap)
 
                         val boxes = detections.map { candidate ->
@@ -252,6 +259,119 @@ private object StickerColorDetector {
         val bottom: Int,
         val detected: Boolean
     )
+
+
+    fun detectButtons(bitmap: Bitmap): List<DetectionOverlay.Box> {
+        val w = bitmap.width
+        val h = bitmap.height
+        val firstTop = (h * 0.435f).toInt()
+        val rowHeight = (h * 0.115f).toInt()
+        val results = mutableListOf<DetectionOverlay.Box>()
+        val hsv = FloatArray(3)
+
+        for (row in 0 until 3) {
+            val top = firstTop + row * rowHeight
+            val bottom = min(h, top + rowHeight)
+            if (top >= h || bottom <= top) continue
+
+            val rw = w
+            val rh = bottom - top
+            val mask = BooleanArray(rw * rh)
+
+            for (y in 0 until rh) {
+                for (x in 0 until rw) {
+                    Color.colorToHSV(bitmap.getPixel(x, top + y), hsv)
+                    mask[y * rw + x] =
+                        hsv[0] in 185f..255f &&
+                        hsv[1] >= 0.35f &&
+                        hsv[2] >= 0.25f
+                }
+            }
+
+            val seen = BooleanArray(mask.size)
+            val queue = IntArray(mask.size)
+
+            var bestArea = 0
+            var bestLeft = 0
+            var bestTop = 0
+            var bestRight = 0
+            var bestBottom = 0
+
+            for (start in mask.indices) {
+                if (!mask[start] || seen[start]) continue
+
+                var head = 0
+                var tail = 0
+                queue[tail++] = start
+                seen[start] = true
+
+                var count = 0
+                var minX = rw
+                var minY = rh
+                var maxX = 0
+                var maxY = 0
+
+                while (head < tail) {
+                    val pos = queue[head++]
+                    val x = pos % rw
+                    val y = pos / rw
+
+                    count++
+                    minX = min(minX, x)
+                    minY = min(minY, y)
+                    maxX = max(maxX, x)
+                    maxY = max(maxY, y)
+
+                    val neighbors = intArrayOf(
+                        if (x > 0) pos - 1 else -1,
+                        if (x + 1 < rw) pos + 1 else -1,
+                        if (y > 0) pos - rw else -1,
+                        if (y + 1 < rh) pos + rw else -1
+                    )
+
+                    for (n in neighbors) {
+                        if (n >= 0 && mask[n] && !seen[n]) {
+                            seen[n] = true
+                            queue[tail++] = n
+                        }
+                    }
+                }
+
+                val boxW = maxX - minX + 1
+                val boxH = maxY - minY + 1
+                val ratio = boxW.toFloat() / boxH.coerceAtLeast(1)
+                val density = count.toFloat() /
+                    (boxW * boxH).coerceAtLeast(1)
+
+                val valid = boxW >= w * 0.035f &&
+                    boxH >= h * 0.008f &&
+                    ratio in 1.8f..9f &&
+                    density >= 0.15f
+
+                if (valid && count > bestArea) {
+                    bestArea = count
+                    bestLeft = minX
+                    bestTop = minY
+                    bestRight = maxX + 1
+                    bestBottom = maxY + 1
+                }
+            }
+
+            if (bestArea > 0) {
+                results.add(
+                    DetectionOverlay.Box(
+                        bestLeft.toFloat(),
+                        (top + bestTop).toFloat(),
+                        bestRight.toFloat(),
+                        (top + bestBottom).toFloat(),
+                        true
+                    )
+                )
+            }
+        }
+
+        return results
+    }
 
     fun detect(bitmap: Bitmap): List<Candidate> {
         val w = bitmap.width

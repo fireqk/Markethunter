@@ -29,6 +29,7 @@ class DetectionOverlay(private val context: Context) {
     }
 
     private val boxes = mutableListOf<Box>()
+    private val buttonBoxes = mutableListOf<Box>()
     private var attached = false
     private var sourceWidth = 0
     private var sourceHeight = 0
@@ -63,7 +64,26 @@ class DetectionOverlay(private val context: Context) {
                     paint
                 )
             }
+
+            paint.color = Color.rgb(40, 190, 255)
+            for (box in buttonBoxes) {
+                canvas.drawRect(
+                    RectF(
+                        box.left * scaleX,
+                        box.top * scaleY,
+                        box.right * scaleX,
+                        box.bottom * scaleY
+                    ),
+                    paint
+                )
+            }
         }
+    }
+
+    fun updateButtons(newButtons: List<Box>) {
+        buttonBoxes.clear()
+        buttonBoxes.addAll(newButtons)
+        overlayView.invalidate()
     }
 
     fun show() {
