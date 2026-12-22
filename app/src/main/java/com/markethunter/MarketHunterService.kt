@@ -206,11 +206,8 @@ class MarketHunterService : AccessibilityService() {
                                     "Цель: строка ${target.row}, X=${targetX.toInt()}, Y=${targetY.toInt()}"
                                 )
                             } else {
-                                detectionOverlay?.updateTargetPoint(null, null)
                                 Log.w("MarketHunter", "Цель за пределами экрана")
                             }
-                        } else {
-                            detectionOverlay?.updateTargetPoint(null, null)
                         }
 
                         val found = detections.count { it.detected }
