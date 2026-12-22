@@ -36,7 +36,11 @@ class MarketHunterService : AccessibilityService() {
     private var purchaseGestureSent = false
     private var noDetectionSince = 0L
 
-    private fun tapAt(x: Float, y: Float): Boolean {
+    private fun tapAt(
+        x: Float,
+        y: Float,
+        afterCompleted: (() -> Unit)? = null
+    ): Boolean {
         val path = Path().apply {
             moveTo(x, y)
         }
@@ -45,7 +49,18 @@ class MarketHunterService : AccessibilityService() {
             .addStroke(GestureDescription.StrokeDescription(path, 0, 60))
             .build()
 
-        val accepted = dispatchGesture(gesture, null, null)
+        val callback = object : AccessibilityService.GestureResultCallback() {
+            override fun onCompleted(gestureDescription: GestureDescription) {
+                Log.i("MarketHunter", "Нажатие выполнено: X=${x.toInt()}, Y=${y.toInt()}")
+                afterCompleted?.invoke()
+            }
+
+            override fun onCancelled(gestureDescription: GestureDescription) {
+                Log.w("MarketHunter", "Нажатие отменено")
+            }
+        }
+
+        val accepted = dispatchGesture(gesture, callback, handler)
         Log.i(
             "MarketHunter",
             "Нажатие ${if (accepted) "отправлено" else "отклонено"}: X=${x.toInt()}, Y=${y.toInt()}"
@@ -172,6 +187,12 @@ class MarketHunterService : AccessibilityService() {
                             return
                         }
 
+                        val metrics = resources.displayMetrics
+                        Log.i(
+                            "MarketHunter",
+                            "Размеры: screenshot=${bitmap.width}x${bitmap.height}, display=${metrics.widthPixels}x${metrics.heightPixels}"
+                        )
+
                         val detectStart = SystemClock.elapsedRealtime()
                         val frameInterval = if (lastDetectionFinishedAt == 0L) {
                             -1L
@@ -237,7 +258,40 @@ class MarketHunterService : AccessibilityService() {
                                 )
 
                                 if (!purchaseGestureSent) {
-                                    purchaseGestureSent = tapAt(targetX, targetY)
+                                    purchaseGestureSent = tapAt(targetX, targetY) {
+                                        // Координаты второго нажатия относительно нижней рамки.
+                                        val lower = detections.firstOrNull { it.row == 3 }
+
+                                        if (lower != null) {
+                                            val lowerCenterX =
+                                                (lower.left + lower.right) / 2f
+                                            val lowerCenterY =
+                                                (lower.top + lower.bottom) / 2f
+
+                                            val confirmX = lowerCenterX - 67f - 500f
+                                            val confirmY = lowerCenterY - 15f + 50f
+
+                                            if (confirmX >= 0f && confirmX < bitmap.width &&
+                                                confirmY >= 0f && confirmY < bitmap.height
+                                            ) {
+                                                Log.i(
+                                                    "MarketHunter",
+                                                    "Подтверждение: X=${confirmX.toInt()}, Y=${confirmY.toInt()}"
+                                                )
+                                                tapAt(confirmX, confirmY)
+                                            } else {
+                                                Log.w(
+                                                    "MarketHunter",
+                                                    "Точка подтверждения за пределами экрана"
+                                                )
+                                            }
+                                        } else {
+                                            Log.w(
+                                                "MarketHunter",
+                                                "Нижняя рамка не найдена"
+                                            )
+                                        }
+                                    }
                                 }
                             } else {
                                 Log.w("MarketHunter", "Цель за пределами экрана")
