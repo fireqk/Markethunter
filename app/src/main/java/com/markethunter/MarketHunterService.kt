@@ -55,19 +55,23 @@ class MarketHunterService : AccessibilityService() {
 
         val callback = object : AccessibilityService.GestureResultCallback() {
             override fun onCompleted(gestureDescription: GestureDescription) {
+                detectionOverlay?.updateTargetPoint(null, null)
                 Log.i("MarketHunter", "Нажатие выполнено: X=${x.toInt()}, Y=${y.toInt()}")
                 afterCompleted?.invoke()
             }
 
             override fun onCancelled(gestureDescription: GestureDescription) {
+                detectionOverlay?.updateTargetPoint(null, null)
                 Log.w("MarketHunter", "Нажатие отменено")
                 afterCancelled?.invoke()
             }
         }
 
+        detectionOverlay?.updateTargetPoint(x, y)
         val accepted = dispatchGesture(gesture, callback, handler)
 
         if (!accepted) {
+            detectionOverlay?.updateTargetPoint(null, null)
             afterCancelled?.invoke()
         }
 
@@ -250,12 +254,14 @@ class MarketHunterService : AccessibilityService() {
                             }
 
                             if (detectionNow - noDetectionSince >= 1200L) {
+                                purchaseGestureSent = false
+                            }
+
+                            if (detectionNow - noDetectionSince >= 5000L) {
                                 Log.i(
                                     "MarketHunter",
                                     "REFRESH CHECK: ожидание=${detectionNow - noDetectionSince}мс, purchase=$purchaseInProgress, refresh=$refreshInProgress, upper=${detections.firstOrNull { it.row == 1 } != null}, интервал=${detectionNow - lastRefreshAt}мс"
                                 )
-                                purchaseGestureSent = false
-
                                 // Автообновление предложений каждые 3 секунды.
                                 val upper = detections.firstOrNull { it.row == 1 }
 
@@ -283,7 +289,6 @@ class MarketHunterService : AccessibilityService() {
                                             "Обновление предложений: X=${refreshX.toInt()}, Y=${refreshY.toInt()}"
                                         )
 
-                                        detectionOverlay?.updateTargetPoint(refreshX, refreshY)
 
                                         tapAt(
                                             refreshX,
@@ -331,7 +336,6 @@ class MarketHunterService : AccessibilityService() {
                             if (targetX >= 0f && targetX < bitmap.width &&
                                 targetY >= 0f && targetY < bitmap.height
                             ) {
-                                detectionOverlay?.updateTargetPoint(targetX, targetY)
 
                                 Log.i(
                                     "MarketHunter",
