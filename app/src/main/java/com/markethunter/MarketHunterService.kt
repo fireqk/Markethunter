@@ -33,6 +33,25 @@ class MarketHunterService : AccessibilityService() {
     private var lastDetectionFinishedAt = 0L
     private var lastOcrAt = 0L
     private var ocrInProgress = false
+    private var purchaseGestureSent = false
+    private var noDetectionSince = 0L
+
+    private fun tapAt(x: Float, y: Float): Boolean {
+        val path = Path().apply {
+            moveTo(x, y)
+        }
+
+        val gesture = GestureDescription.Builder()
+            .addStroke(GestureDescription.StrokeDescription(path, 0, 60))
+            .build()
+
+        val accepted = dispatchGesture(gesture, null, null)
+        Log.i(
+            "MarketHunter",
+            "Нажатие ${if (accepted) "отправлено" else "отклонено"}: X=${x.toInt()}, Y=${y.toInt()}"
+        )
+        return accepted
+    }
 
     private var control: OverlayControl? = null
     private var detectionOverlay: DetectionOverlay? = null
@@ -188,8 +207,19 @@ class MarketHunterService : AccessibilityService() {
 
                         // Выбираем самую верхнюю зелёную рамку.
                         val target = detections.firstOrNull { it.detected }
+                        val detectionNow = System.currentTimeMillis()
 
-                        if (target != null) {
+                        if (target == null) {
+                            if (noDetectionSince == 0L) {
+                                noDetectionSince = detectionNow
+                            }
+
+                            if (detectionNow - noDetectionSince >= 1200L) {
+                                purchaseGestureSent = false
+                            }
+                        } else {
+                            noDetectionSince = 0L
+
                             val centerX = (target.left + target.right) / 2f
                             val centerY = (target.top + target.bottom) / 2f
 
@@ -205,6 +235,10 @@ class MarketHunterService : AccessibilityService() {
                                     "MarketHunter",
                                     "Цель: строка ${target.row}, X=${targetX.toInt()}, Y=${targetY.toInt()}"
                                 )
+
+                                if (!purchaseGestureSent) {
+                                    purchaseGestureSent = tapAt(targetX, targetY)
+                                }
                             } else {
                                 Log.w("MarketHunter", "Цель за пределами экрана")
                             }
