@@ -411,145 +411,92 @@ private object StickerColorDetector {
     fun detect(bitmap: Bitmap): List<Candidate> {
         val w = bitmap.width
         val h = bitmap.height
+
         val laneLeft = (w * 0.685f).toInt()
         val laneRight = (w * 0.765f).toInt()
         val firstRowTop = (h * 0.435f).toInt()
         val rowHeight = (h * 0.115f).toInt()
+
         val results = mutableListOf<Candidate>()
-        val hsv = FloatArray(3)
+
+        // Эталонный цвет фона наклейки: #2D254E
+        val targetR = 0x2D
+        val targetG = 0x25
+        val targetB = 0x4E
+        val toleranceSquared = 35 * 35
 
         for (row in 0 until 3) {
             val top = firstRowTop + row * rowHeight
-            val bottom = min(h, top + rowHeight)
             val left = max(0, laneLeft)
             val right = min(w, laneRight)
-            val rw = right - left
-            val rh = bottom - top
+            val bottom = min(h, top + rowHeight)
 
-            if (top >= h || rw <= 0 || rh <= 0) continue
+            if (top >= h || right <= left || bottom <= top) continue
 
-            val mask = BooleanArray(rw * rh)
+            val centerX = left + (right - left) / 2f
+            val centerY = top + (bottom - top) / 2f
 
-            for (yy in 0 until rh) {
-                for (xx in 0 until rw) {
-                    Color.colorToHSV(bitmap.getPixel(left + xx, top + yy), hsv)
-                    mask[yy * rw + xx] =
-                        hsv[1] >= 0.43f && hsv[2] >= 0.25f
+            // Точная область, совпадающая с видимой рамкой.
+            val frameLeft = (centerX + 28.5f).toInt()
+            val frameTop = (centerY - 40.5f).toInt()
+            val frameRight = frameLeft + 57
+            val frameBottom = frameTop + 51
+
+            val sampleLeft = max(0, frameLeft)
+            val sampleTop = max(0, frameTop)
+            val sampleRight = min(w, frameRight)
+            val sampleBottom = min(h, frameBottom)
+
+            var backgroundPixels = 0
+            var totalPixels = 0
+
+            for (y in sampleTop until sampleBottom) {
+                for (x in sampleLeft until sampleRight) {
+                    val color = bitmap.getPixel(x, y)
+
+                    val dr = Color.red(color) - targetR
+                    val dg = Color.green(color) - targetG
+                    val db = Color.blue(color) - targetB
+
+                    val distanceSquared =
+                        dr * dr + dg * dg + db * db
+
+                    if (distanceSquared <= toleranceSquared) {
+                        backgroundPixels++
+                    }
+
+                    totalPixels++
                 }
             }
 
-            val seen = BooleanArray(mask.size)
-            val queue = IntArray(mask.size)
-            var bestPixels = 0
-            var bestLeft = 0
-            var bestTop = 0
-            var bestRight = 0
-            var bestBottom = 0
-
-            for (start in mask.indices) {
-                if (!mask[start] || seen[start]) continue
-
-                var head = 0
-                var tail = 0
-                queue[tail++] = start
-                seen[start] = true
-
-                var count = 0
-                var minX = rw
-                var minY = rh
-                var maxX = 0
-                var maxY = 0
-
-                while (head < tail) {
-                    val pos = queue[head++]
-                    val x = pos % rw
-                    val y = pos / rw
-
-                    count++
-                    minX = min(minX, x)
-                    minY = min(minY, y)
-                    maxX = max(maxX, x)
-                    maxY = max(maxY, y)
-
-                    if (x > 0) {
-                        val n = pos - 1
-                        if (mask[n] && !seen[n]) {
-                            seen[n] = true
-                            queue[tail++] = n
-                        }
-                    }
-                    if (x + 1 < rw) {
-                        val n = pos + 1
-                        if (mask[n] && !seen[n]) {
-                            seen[n] = true
-                            queue[tail++] = n
-                        }
-                    }
-                    if (y > 0) {
-                        val n = pos - rw
-                        if (mask[n] && !seen[n]) {
-                            seen[n] = true
-                            queue[tail++] = n
-                        }
-                    }
-                    if (y + 1 < rh) {
-                        val n = pos + rw
-                        if (mask[n] && !seen[n]) {
-                            seen[n] = true
-                            queue[tail++] = n
-                        }
-                    }
+            val backgroundPercent =
+                if (totalPixels > 0) {
+                    backgroundPixels.toFloat() / totalPixels
+                } else {
+                    1f
                 }
 
-                val boxW = maxX - minX + 1
-                val boxH = maxY - minY + 1
-                val area = boxW * boxH
-                val density = count.toFloat() / area.coerceAtLeast(1)
-                val ratio = boxW.toFloat() / boxH.coerceAtLeast(1)
+            val detected = backgroundPercent < 0.50f
 
-                val minimumBoundingArea = (57 * 51 * 0.70f).toInt()
+            Log.d(
+                "MarketHunter",
+                "Рамка ${row + 1}: фон ${(backgroundPercent * 100).toInt()}%, detected=$detected"
+            )
 
-                val valid = area >= minimumBoundingArea &&
-                    boxW in 9..65 &&
-                    boxH in 9..55 &&
-                    density >= 0.12f &&
-                    ratio in 0.35f..2.8f
-
-                if (valid && count > bestPixels) {
-                    bestPixels = count
-                    bestLeft = minX
-                    bestTop = minY
-                    bestRight = maxX + 1
-                    bestBottom = maxY + 1
-                }
-            }
-
-            if (bestPixels > 0) {
-                val centerX = left + rw / 2
-                val centerY = top + rh / 2
-
-                results.add(
-                    Candidate(
-                        row + 1, bestPixels,
-                        centerX - 16, centerY - 14,
-                        centerX + 16, centerY + 14,
-                        true
-                    )
+            results.add(
+                Candidate(
+                    row + 1,
+                    backgroundPixels,
+                    (centerX - 16).toInt(),
+                    (centerY - 14).toInt(),
+                    (centerX + 16).toInt(),
+                    (centerY + 14).toInt(),
+                    detected
                 )
-            } else {
-                val centerX = left + rw / 2
-                val centerY = top + rh / 2
-
-                results.add(
-                    Candidate(
-                        row + 1, 0,
-                        centerX - 16, centerY - 14,
-                        centerX + 16, centerY + 14,
-                        false
-                    )
-                )
-            }
+            )
         }
+
         return results
     }
+
 }

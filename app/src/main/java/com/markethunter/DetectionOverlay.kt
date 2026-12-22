@@ -51,15 +51,15 @@ class DetectionOverlay(private val context: Context) {
                     Color.rgb(240, 65, 65)
                 }
 
-                val centerX = (box.left + box.right) / 2f * scaleX + 57f
-                val centerY = (box.top + box.bottom) / 2f * scaleY - 15f
+                val centerX = (box.left + box.right) / 2f
+                val centerY = (box.top + box.bottom) / 2f
 
                 canvas.drawRect(
                     RectF(
-                        centerX - 28.5f,
-                        centerY - 25.5f,
-                        centerX + 28.5f,
-                        centerY + 25.5f
+                        (centerX + 28.5f) * scaleX,
+                        (centerY - 40.5f) * scaleY,
+                        (centerX + 85.5f) * scaleX,
+                        (centerY + 10.5f) * scaleY
                     ),
                     paint
                 )
