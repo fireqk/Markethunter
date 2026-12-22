@@ -35,11 +35,15 @@ class MarketHunterService : AccessibilityService() {
     private var ocrInProgress = false
     private var purchaseGestureSent = false
     private var noDetectionSince = 0L
+    private var lastRefreshAt = 0L
+    private var refreshInProgress = false
+    private var purchaseInProgress = false
 
     private fun tapAt(
         x: Float,
         y: Float,
-        afterCompleted: (() -> Unit)? = null
+        afterCompleted: (() -> Unit)? = null,
+        afterCancelled: (() -> Unit)? = null
     ): Boolean {
         val path = Path().apply {
             moveTo(x, y)
@@ -57,10 +61,16 @@ class MarketHunterService : AccessibilityService() {
 
             override fun onCancelled(gestureDescription: GestureDescription) {
                 Log.w("MarketHunter", "Нажатие отменено")
+                afterCancelled?.invoke()
             }
         }
 
         val accepted = dispatchGesture(gesture, callback, handler)
+
+        if (!accepted) {
+            afterCancelled?.invoke()
+        }
+
         Log.i(
             "MarketHunter",
             "Нажатие ${if (accepted) "отправлено" else "отклонено"}: X=${x.toInt()}, Y=${y.toInt()}"
@@ -237,6 +247,66 @@ class MarketHunterService : AccessibilityService() {
 
                             if (detectionNow - noDetectionSince >= 1200L) {
                                 purchaseGestureSent = false
+
+                                // Автообновление предложений каждые 3 секунды.
+                                val upper = detections.firstOrNull { it.row == 1 }
+
+                                if (!purchaseInProgress &&
+                                    !refreshInProgress &&
+                                    upper != null &&
+                                    detectionNow - lastRefreshAt >= 3000L
+                                ) {
+                                    val upperCenterX =
+                                        (upper.left + upper.right) / 2f
+                                    val upperCenterY =
+                                        (upper.top + upper.bottom) / 2f
+
+                                    val refreshX = upperCenterX - 67f - 1000f
+                                    val refreshY = upperCenterY - 15f - 100f
+
+                                    if (refreshX >= 0f && refreshX < bitmap.width &&
+                                        refreshY >= 0f && refreshY < bitmap.height
+                                    ) {
+                                        lastRefreshAt = detectionNow
+                                        refreshInProgress = true
+
+                                        Log.i(
+                                            "MarketHunter",
+                                            "Обновление предложений: X=${refreshX.toInt()}, Y=${refreshY.toInt()}"
+                                        )
+
+                                        tapAt(
+                                            refreshX,
+                                            refreshY,
+                                            afterCompleted = {
+                                                handler.postDelayed({
+                                                    if (!purchaseInProgress && noDetectionSince != 0L) {
+                                                        tapAt(
+                                                            refreshX,
+                                                            refreshY,
+                                                            afterCompleted = {
+                                                                refreshInProgress = false
+                                                            },
+                                                            afterCancelled = {
+                                                                refreshInProgress = false
+                                                            }
+                                                        )
+                                                    } else {
+                                                        refreshInProgress = false
+                                                    }
+                                                }, 10L)
+                                            },
+                                            afterCancelled = {
+                                                refreshInProgress = false
+                                            }
+                                        )
+                                    } else {
+                                        Log.w(
+                                            "MarketHunter",
+                                            "Точка обновления за пределами экрана"
+                                        )
+                                    }
+                                }
                             }
                         } else {
                             noDetectionSince = 0L
@@ -252,51 +322,78 @@ class MarketHunterService : AccessibilityService() {
                                 targetY >= 0f && targetY < bitmap.height
                             ) {
                                 detectionOverlay?.updateTargetPoint(targetX, targetY)
+
                                 Log.i(
                                     "MarketHunter",
                                     "Цель: строка ${target.row}, X=${targetX.toInt()}, Y=${targetY.toInt()}"
                                 )
 
                                 if (!purchaseGestureSent) {
-                                    purchaseGestureSent = tapAt(targetX, targetY) {
-                                        // Координаты второго нажатия относительно нижней рамки.
-                                        val lower = detections.firstOrNull { it.row == 3 }
+                                    purchaseInProgress = true
+                                    purchaseGestureSent = tapAt(
+                                        targetX,
+                                        targetY,
+                                        afterCompleted = {
+                                            val lower = detections.firstOrNull {
+                                                it.row == 3
+                                            }
 
-                                        if (lower != null) {
-                                            val lowerCenterX =
-                                                (lower.left + lower.right) / 2f
-                                            val lowerCenterY =
-                                                (lower.top + lower.bottom) / 2f
+                                            if (lower != null) {
+                                                val lowerCenterX =
+                                                    (lower.left + lower.right) / 2f
+                                                val lowerCenterY =
+                                                    (lower.top + lower.bottom) / 2f
 
-                                            val confirmX = lowerCenterX - 67f - 500f
-                                            val confirmY = lowerCenterY - 15f + 50f
+                                                val confirmX =
+                                                    lowerCenterX - 67f - 500f
+                                                val confirmY =
+                                                    lowerCenterY - 15f + 50f
 
-                                            if (confirmX >= 0f && confirmX < bitmap.width &&
-                                                confirmY >= 0f && confirmY < bitmap.height
-                                            ) {
-                                                Log.i(
-                                                    "MarketHunter",
-                                                    "Подтверждение: X=${confirmX.toInt()}, Y=${confirmY.toInt()}"
-                                                )
-                                                handler.postDelayed({
-                                                    tapAt(confirmX, confirmY)
-                                                }, 20L)
+                                                if (confirmX >= 0f &&
+                                                    confirmX < bitmap.width &&
+                                                    confirmY >= 0f &&
+                                                    confirmY < bitmap.height
+                                                ) {
+                                                    Log.i(
+                                                        "MarketHunter",
+                                                        "Подтверждение: X=${confirmX.toInt()}, Y=${confirmY.toInt()}"
+                                                    )
+
+                                                    handler.postDelayed({
+                                                        tapAt(
+                                                            confirmX,
+                                                            confirmY,
+                                                            afterCompleted = {
+                                                                purchaseInProgress = false
+                                                            },
+                                                            afterCancelled = {
+                                                                purchaseInProgress = false
+                                                            }
+                                                        )
+                                                    }, 20L)
+                                                } else {
+                                                    Log.w(
+                                                        "MarketHunter",
+                                                        "Точка подтверждения за пределами экрана"
+                                                    )
+                                                    purchaseInProgress = false
+                                                }
                                             } else {
                                                 Log.w(
                                                     "MarketHunter",
-                                                    "Точка подтверждения за пределами экрана"
+                                                    "Нижняя рамка не найдена"
                                                 )
+                                                purchaseInProgress = false
                                             }
-                                        } else {
-                                            Log.w(
-                                                "MarketHunter",
-                                                "Нижняя рамка не найдена"
-                                            )
+                                        },
+                                        afterCancelled = {
+                                            purchaseInProgress = false
                                         }
-                                    }
+                                    )
                                 }
                             } else {
                                 Log.w("MarketHunter", "Цель за пределами экрана")
+                                purchaseInProgress = false
                             }
                         }
 
