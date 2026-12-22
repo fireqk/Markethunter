@@ -29,6 +29,8 @@ class DetectionOverlay(private val context: Context) {
     }
 
     private val boxes = mutableListOf<Box>()
+    private var targetX: Float? = null
+    private var targetY: Float? = null
     private val buttonBoxes = mutableListOf<Box>()
     private var attached = false
     private var sourceWidth = 0
@@ -65,6 +67,23 @@ class DetectionOverlay(private val context: Context) {
                 )
             }
 
+            val tx = targetX
+            val ty = targetY
+            if (tx != null && ty != null) {
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 3f
+                paint.color = Color.YELLOW
+                canvas.drawCircle(tx * scaleX, ty * scaleY, 12f, paint)
+                canvas.drawLine(
+                    (tx - 18f) * scaleX, ty * scaleY,
+                    (tx + 18f) * scaleX, ty * scaleY, paint
+                )
+                canvas.drawLine(
+                    tx * scaleX, (ty - 18f) * scaleY,
+                    tx * scaleX, (ty + 18f) * scaleY, paint
+                )
+            }
+
             paint.color = Color.rgb(40, 190, 255)
             for (box in buttonBoxes) {
                 canvas.drawRect(
@@ -78,6 +97,12 @@ class DetectionOverlay(private val context: Context) {
                 )
             }
         }
+    }
+
+    fun updateTargetPoint(x: Float?, y: Float?) {
+        targetX = x
+        targetY = y
+        overlayView.invalidate()
     }
 
     fun updateButtons(newButtons: List<Box>) {

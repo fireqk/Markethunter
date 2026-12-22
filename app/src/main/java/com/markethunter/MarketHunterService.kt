@@ -186,6 +186,33 @@ class MarketHunterService : AccessibilityService() {
                             boxes, bitmap.width, bitmap.height, rotation
                         )
 
+                        // Выбираем самую верхнюю зелёную рамку.
+                        val target = detections.firstOrNull { it.detected }
+
+                        if (target != null) {
+                            val centerX = (target.left + target.right) / 2f
+                            val centerY = (target.top + target.bottom) / 2f
+
+                            // 400 пикселей вправо от видимого края рамки.
+                            val targetX = centerX - 10f + 400f
+                            val targetY = centerY - 15f
+
+                            if (targetX >= 0f && targetX < bitmap.width &&
+                                targetY >= 0f && targetY < bitmap.height
+                            ) {
+                                detectionOverlay?.updateTargetPoint(targetX, targetY)
+                                Log.i(
+                                    "MarketHunter",
+                                    "Цель: строка ${target.row}, X=${targetX.toInt()}, Y=${targetY.toInt()}"
+                                )
+                            } else {
+                                detectionOverlay?.updateTargetPoint(null, null)
+                                Log.w("MarketHunter", "Цель за пределами экрана")
+                            }
+                        } else {
+                            detectionOverlay?.updateTargetPoint(null, null)
+                        }
+
                         val found = detections.count { it.detected }
                         Log.i(
                             "MarketHunter",
@@ -199,36 +226,6 @@ class MarketHunterService : AccessibilityService() {
                             try {
                                 recognizer.process(InputImage.fromBitmap(bitmap, 0))
                                     .addOnSuccessListener { visionText ->
-                                        val buttonBoxes = mutableListOf<DetectionOverlay.Box>()
-
-                                        for (block in visionText.textBlocks) {
-                                            for (line in block.lines) {
-                                                for (element in line.elements) {
-                                                    if (element.text.lowercase().contains("купить")) {
-                                                        val textBox = element.boundingBox
-                                                            ?: line.boundingBox
-                                                            ?: continue
-
-                                                        val button = StickerColorDetector.findBlueButton(
-                                                            bitmap, textBox
-                                                        )
-                                                        if (button != null) {
-                                                            buttonBoxes.add(button)
-                                                            Log.d("MarketHunter", "Синяя кнопка найдена: $button")
-                                                        } else {
-                                                            Log.d("MarketHunter", "Текст Купить найден, синяя кнопка не найдена: $textBox")
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-
-                                        detectionOverlay?.updateButtons(buttonBoxes)
-                                        Log.i(
-                                            "MarketHunter",
-                                            "Найдено кнопок Купить: ${buttonBoxes.size}"
-                                        )
-
                                         val text = visionText.text.lowercase()
                                         Log.d("MarketHunter", "OCR: $text")
 
