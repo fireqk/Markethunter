@@ -482,7 +482,7 @@ private object StickerColorDetector {
                     1f
                 }
 
-            val detected = backgroundPercent < 0.70f
+            val detected = backgroundPercent < 0.85f
 
             Log.d(
                 "MarketHunter",
