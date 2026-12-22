@@ -275,6 +275,8 @@ class MarketHunterService : AccessibilityService() {
                                             "Обновление предложений: X=${refreshX.toInt()}, Y=${refreshY.toInt()}"
                                         )
 
+                                        detectionOverlay?.updateTargetPoint(refreshX, refreshY)
+
                                         tapAt(
                                             refreshX,
                                             refreshY,
