@@ -265,8 +265,8 @@ class MarketHunterService : AccessibilityService() {
                                     val upperCenterY =
                                         (upper.top + upper.bottom) / 2f
 
-                                    val refreshX = upperCenterX - 67f - 1040f
-                                    val refreshY = upperCenterY - 15f - 100f
+                                    val refreshX = upperCenterX - 67f - 1045f
+                                    val refreshY = upperCenterY - 15f - 105f
 
                                     if (refreshX >= 0f && refreshX < bitmap.width &&
                                         refreshY >= 0f && refreshY < bitmap.height
@@ -300,7 +300,7 @@ class MarketHunterService : AccessibilityService() {
                                                     } else {
                                                         refreshInProgress = false
                                                     }
-                                                }, 150L)
+                                                }, 300L)
                                             },
                                             afterCancelled = {
                                                 refreshInProgress = false
