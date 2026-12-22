@@ -105,6 +105,18 @@ class DetectionOverlay(private val context: Context) {
         overlayView.invalidate()
     }
 
+    fun mapPointToOverlay(x: Float, y: Float): Pair<Float, Float>? {
+        if (sourceWidth <= 0 || sourceHeight <= 0 || overlayView.width <= 0 || overlayView.height <= 0) return null
+        val scaleX = overlayView.width.toFloat() / sourceWidth
+        val scaleY = overlayView.height.toFloat() / sourceHeight
+        val location = IntArray(2)
+        overlayView.getLocationOnScreen(location)
+        return Pair(
+            location[0] + x * scaleX,
+            location[1] + y * scaleY
+        )
+    }
+
     fun updateButtons(newButtons: List<Box>) {
         buttonBoxes.clear()
         buttonBoxes.addAll(newButtons)

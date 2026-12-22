@@ -49,8 +49,18 @@ class MarketHunterService : AccessibilityService() {
         afterCompleted: (() -> Unit)? = null,
         afterCancelled: (() -> Unit)? = null
     ): Boolean {
+        val gesturePoint = detectionOverlay?.mapPointToOverlay(x, y)
+        if (gesturePoint == null) {
+            Log.w("MarketHunter", "Не удалось преобразовать координаты нажатия")
+            afterCancelled?.invoke()
+            return false
+        }
+
+        val gestureX = gesturePoint.first
+        val gestureY = gesturePoint.second
+
         val path = Path().apply {
-            moveTo(x, y)
+            moveTo(gestureX, gestureY)
         }
 
         val gesture = GestureDescription.Builder()
