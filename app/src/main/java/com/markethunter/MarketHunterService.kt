@@ -97,6 +97,8 @@ class MarketHunterService : AccessibilityService() {
                         detectionOverlay?.show()
                     }
                     "pause" -> {
+                        refreshInProgress = false
+                        purchaseInProgress = false
                         getSharedPreferences("mh", MODE_PRIVATE).edit()
                             .putBoolean("enabled", true)
                             .putBoolean("paused", true)
@@ -105,6 +107,8 @@ class MarketHunterService : AccessibilityService() {
                         detectionOverlay?.hide()
                     }
                     "stop" -> {
+                        refreshInProgress = false
+                        purchaseInProgress = false
                         getSharedPreferences("mh", MODE_PRIVATE).edit()
                             .putBoolean("enabled", false)
                             .putBoolean("paused", false)
