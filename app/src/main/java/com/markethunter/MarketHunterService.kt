@@ -38,6 +38,10 @@ class MarketHunterService : AccessibilityService() {
     private var lastRefreshAt = 0L
     private var refreshInProgress = false
     private var purchaseInProgress = false
+    private var screenshotWidth = 0
+    private var screenshotHeight = 0
+    private var displayWidth = 0
+    private var displayHeight = 0
 
     private fun tapAt(
         x: Float,
@@ -206,9 +210,13 @@ class MarketHunterService : AccessibilityService() {
                         }
 
                         val metrics = resources.displayMetrics
+                        screenshotWidth = bitmap.width
+                        screenshotHeight = bitmap.height
+                        displayWidth = metrics.widthPixels
+                        displayHeight = metrics.heightPixels
                         Log.i(
                             "MarketHunter",
-                            "Размеры: screenshot=${bitmap.width}x${bitmap.height}, display=${metrics.widthPixels}x${metrics.heightPixels}"
+                            "Размеры: screenshot=${bitmap.width}x${bitmap.height}, display=${metrics.widthPixels}x${metrics.heightPixels}, rotation=${getSystemService(android.hardware.display.DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)?.rotation}"
                         )
 
                         val detectStart = SystemClock.elapsedRealtime()
