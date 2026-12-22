@@ -278,7 +278,9 @@ class MarketHunterService : AccessibilityService() {
                                                     "MarketHunter",
                                                     "Подтверждение: X=${confirmX.toInt()}, Y=${confirmY.toInt()}"
                                                 )
-                                                tapAt(confirmX, confirmY)
+                                                handler.postDelayed({
+                                                    tapAt(confirmX, confirmY)
+                                                }, 20L)
                                             } else {
                                                 Log.w(
                                                     "MarketHunter",
