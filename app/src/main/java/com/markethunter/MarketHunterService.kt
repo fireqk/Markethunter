@@ -352,7 +352,9 @@ private object StickerColorDetector {
                 val density = count.toFloat() / area.coerceAtLeast(1)
                 val ratio = boxW.toFloat() / boxH.coerceAtLeast(1)
 
-                val valid = count >= 35 &&
+                val minimumBoundingArea = (57 * 51 * 0.70f).toInt()
+
+                val valid = area >= minimumBoundingArea &&
                     boxW in 9..65 &&
                     boxH in 9..55 &&
                     density >= 0.12f &&
