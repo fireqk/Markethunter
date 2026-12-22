@@ -58,7 +58,7 @@ class DetectionOverlay(private val context: Context) {
                     RectF(
                         (centerX - 67f) * scaleX,
                         (centerY - 40.5f) * scaleY,
-                        (centerX) * scaleX,
+                        (centerX - 10f) * scaleX,
                         (centerY + 10.5f) * scaleY
                     ),
                     paint

@@ -445,7 +445,7 @@ private object StickerColorDetector {
             // Точная область, совпадающая с видимой рамкой.
             val frameLeft = (centerX - 67f).toInt()
             val frameTop = (centerY - 40.5f).toInt()
-            val frameRight = frameLeft + 57
+            val frameRight = (centerX - 10f).toInt()
             val frameBottom = frameTop + 51
 
             val sampleLeft = max(0, frameLeft)
