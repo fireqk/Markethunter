@@ -300,7 +300,7 @@ class MarketHunterService : AccessibilityService() {
                                                     } else {
                                                         refreshInProgress = false
                                                     }
-                                                }, 30L)
+                                                }, 150L)
                                             },
                                             afterCancelled = {
                                                 refreshInProgress = false
