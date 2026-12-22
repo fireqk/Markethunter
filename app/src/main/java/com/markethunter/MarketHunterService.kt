@@ -107,6 +107,7 @@ class MarketHunterService : AccessibilityService() {
             control = OverlayControl(this) { action ->
                 when (action) {
                     "start" -> {
+                        detectionOverlay?.setBoxesVisible(true)
                         getSharedPreferences("mh", MODE_PRIVATE).edit()
                             .putBoolean("enabled", true)
                             .putBoolean("paused", false)
@@ -115,6 +116,7 @@ class MarketHunterService : AccessibilityService() {
                         detectionOverlay?.show()
                     }
                     "pause" -> {
+                        detectionOverlay?.setBoxesVisible(true)
                         refreshInProgress = false
                         purchaseInProgress = false
                         getSharedPreferences("mh", MODE_PRIVATE).edit()
@@ -125,6 +127,7 @@ class MarketHunterService : AccessibilityService() {
                         detectionOverlay?.hide()
                     }
                     "stop" -> {
+                        detectionOverlay?.setBoxesVisible(true)
                         refreshInProgress = false
                         purchaseInProgress = false
                         getSharedPreferences("mh", MODE_PRIVATE).edit()
@@ -312,24 +315,29 @@ class MarketHunterService : AccessibilityService() {
                                             refreshX,
                                             refreshY,
                                             afterCompleted = {
+                                                detectionOverlay?.setBoxesVisible(false)
                                                 handler.postDelayed({
                                                     if (!purchaseInProgress && noDetectionSince != 0L) {
                                                         tapAt(
                                                             refreshX,
                                                             refreshY,
                                                             afterCompleted = {
+                                                                detectionOverlay?.setBoxesVisible(true)
                                                                 refreshInProgress = false
                                                             },
                                                             afterCancelled = {
+                                                                detectionOverlay?.setBoxesVisible(true)
                                                                 refreshInProgress = false
                                                             }
                                                         )
                                                     } else {
+                                                        detectionOverlay?.setBoxesVisible(true)
                                                         refreshInProgress = false
                                                     }
                                                 }, 300L)
                                             },
                                             afterCancelled = {
+                                                detectionOverlay?.setBoxesVisible(true)
                                                 refreshInProgress = false
                                             }
                                         )

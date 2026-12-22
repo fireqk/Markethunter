@@ -29,6 +29,7 @@ class DetectionOverlay(private val context: Context) {
     }
 
     private val boxes = mutableListOf<Box>()
+    private var boxesVisible = true
     private var targetX: Float? = null
     private var targetY: Float? = null
     private val buttonBoxes = mutableListOf<Box>()
@@ -46,7 +47,8 @@ class DetectionOverlay(private val context: Context) {
             val scaleX = width.toFloat() / sourceWidth
             val scaleY = height.toFloat() / sourceHeight
 
-            for (box in boxes) {
+            if (boxesVisible) {
+                for (box in boxes) {
                 paint.color = if (box.detected) {
                     Color.rgb(40, 220, 100)
                 } else {
@@ -65,6 +67,7 @@ class DetectionOverlay(private val context: Context) {
                     ),
                     paint
                 )
+                }
             }
 
             val tx = targetX
@@ -97,6 +100,11 @@ class DetectionOverlay(private val context: Context) {
                 )
             }
         }
+    }
+
+    fun setBoxesVisible(visible: Boolean) {
+        boxesVisible = visible
+        overlayView.invalidate()
     }
 
     fun updateTargetPoint(x: Float?, y: Float?) {
