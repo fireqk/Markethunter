@@ -317,7 +317,7 @@ class MarketHunterService : AccessibilityService() {
                                             afterCompleted = {
                                                 detectionOverlay?.setBoxesVisible(false)
                                                 handler.postDelayed({
-                                                    if (!purchaseInProgress && noDetectionSince != 0L) {
+                                                    if (!purchaseInProgress) {
                                                         tapAt(
                                                             refreshX,
                                                             refreshY,
