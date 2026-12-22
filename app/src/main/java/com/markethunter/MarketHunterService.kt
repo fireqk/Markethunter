@@ -261,7 +261,7 @@ class MarketHunterService : AccessibilityService() {
                                     val upperCenterY =
                                         (upper.top + upper.bottom) / 2f
 
-                                    val refreshX = upperCenterX - 67f - 1000f
+                                    val refreshX = upperCenterX - 67f - 1030f
                                     val refreshY = upperCenterY - 15f - 100f
 
                                     if (refreshX >= 0f && refreshX < bitmap.width &&
