@@ -61,7 +61,7 @@ class MarketHunterService : AccessibilityService() {
     }
 
     private fun captureAndAnalyze() {
-        takeScreenshot(Display.DEFAULT_DISPLAY, handler, object : TakeScreenshotCallback {
+        takeScreenshot(Display.DEFAULT_DISPLAY, androidx.core.content.ContextCompat.getMainExecutor(this), object : TakeScreenshotCallback {
             override fun onSuccess(result: ScreenshotResult) {
                 val hw = result.hardwareBuffer
                 val hardwareBitmap = Bitmap.wrapHardwareBuffer(hw, result.colorSpace)
