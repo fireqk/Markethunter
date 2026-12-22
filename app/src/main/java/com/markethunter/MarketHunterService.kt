@@ -443,7 +443,7 @@ private object StickerColorDetector {
             val centerY = top + (bottom - top) / 2f
 
             // Точная область, совпадающая с видимой рамкой.
-            val frameLeft = (centerX - 57f).toInt()
+            val frameLeft = (centerX - 67f).toInt()
             val frameTop = (centerY - 40.5f).toInt()
             val frameRight = frameLeft + 57
             val frameBottom = frameTop + 51
