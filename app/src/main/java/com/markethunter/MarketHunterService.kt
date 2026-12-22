@@ -54,7 +54,7 @@ class MarketHunterService : AccessibilityService() {
         }
 
         val gesture = GestureDescription.Builder()
-            .addStroke(GestureDescription.StrokeDescription(path, 0, 60))
+            .addStroke(GestureDescription.StrokeDescription(path, 0, 100))
             .build()
 
         val callback = object : AccessibilityService.GestureResultCallback() {
