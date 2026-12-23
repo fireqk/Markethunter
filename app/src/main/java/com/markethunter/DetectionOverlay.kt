@@ -32,6 +32,10 @@ class DetectionOverlay(private val context: Context) {
     private var boxesVisible = true
     private var targetX: Float? = null
     private var targetY: Float? = null
+    private var inspectMarkerX: Float? = null
+    private var inspectMarkerY: Float? = null
+    private var okMarkerX: Float? = null
+    private var okMarkerY: Float? = null
     private val buttonBoxes = mutableListOf<Box>()
     private var attached = false
     private var sourceWidth = 0
@@ -70,21 +74,28 @@ class DetectionOverlay(private val context: Context) {
                 }
             }
 
-            val tx = targetX
-            val ty = targetY
-            if (tx != null && ty != null) {
-                paint.style = Paint.Style.STROKE
-                paint.strokeWidth = 3f
-                paint.color = Color.YELLOW
-                canvas.drawCircle(tx * scaleX, ty * scaleY, 12f, paint)
-                canvas.drawLine(
-                    (tx - 18f) * scaleX, ty * scaleY,
-                    (tx + 18f) * scaleX, ty * scaleY, paint
-                )
-                canvas.drawLine(
-                    tx * scaleX, (ty - 18f) * scaleY,
-                    tx * scaleX, (ty + 18f) * scaleY, paint
-                )
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = 3f
+            paint.color = Color.YELLOW
+
+            val markers = listOf(
+                Pair(inspectMarkerX, inspectMarkerY),
+                Pair(okMarkerX, okMarkerY),
+                Pair(targetX, targetY)
+            )
+
+            for ((mx, my) in markers) {
+                if (mx != null && my != null) {
+                    canvas.drawCircle(mx * scaleX, my * scaleY, 12f, paint)
+                    canvas.drawLine(
+                        (mx - 18f) * scaleX, my * scaleY,
+                        (mx + 18f) * scaleX, my * scaleY, paint
+                    )
+                    canvas.drawLine(
+                        mx * scaleX, (my - 18f) * scaleY,
+                        mx * scaleX, (my + 18f) * scaleY, paint
+                    )
+                }
             }
 
             paint.color = Color.rgb(40, 190, 255)
@@ -110,6 +121,23 @@ class DetectionOverlay(private val context: Context) {
     fun updateTargetPoint(x: Float?, y: Float?) {
         targetX = x
         targetY = y
+        overlayView.invalidate()
+    }
+
+    fun updateActionMarkers(
+        inspectX: Float?,
+        inspectY: Float?,
+        okX: Float?,
+        okY: Float?
+    ) {
+        if (inspectX != null && inspectY != null) {
+            inspectMarkerX = inspectX
+            inspectMarkerY = inspectY
+        }
+        if (okX != null && okY != null) {
+            okMarkerX = okX
+            okMarkerY = okY
+        }
         overlayView.invalidate()
     }
 

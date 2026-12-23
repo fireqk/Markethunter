@@ -312,6 +312,13 @@ class MarketHunterService : AccessibilityService() {
                             (it.top + it.bottom) / 2f
                         } ?: -1f
 
+                        detectionOverlay?.updateActionMarkers(
+                            inspectExitX.takeIf { it >= 0f },
+                            inspectExitY.takeIf { it >= 0f },
+                            errorOkX.takeIf { it >= 0f },
+                            errorOkY.takeIf { it >= 0f }
+                        )
+
                         val errorButtonVisible = lowerForError != null &&
                             StickerColorDetector.hasBlueButtonColor(
                                 bitmap, errorOkX, errorOkY
