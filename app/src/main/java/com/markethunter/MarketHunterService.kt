@@ -326,7 +326,7 @@ class MarketHunterService : AccessibilityService() {
                             )
                         val inspectExitVisible = lowerForInspect != null &&
                             StickerColorDetector.hasBlueButtonColor(
-                                bitmap, inspectExitX, inspectExitY
+                                bitmap, inspectExitX, inspectExitY, radius = 72
                             )
                         detectionOverlay?.updateInspectMarker(
                             inspectExitX.takeIf { it >= 0f },

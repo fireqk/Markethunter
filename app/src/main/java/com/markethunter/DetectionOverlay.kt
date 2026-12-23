@@ -107,7 +107,7 @@ class DetectionOverlay(private val context: Context) {
                 canvas.drawCircle(
                     inspectMarkerX!! * scaleX,
                     inspectMarkerY!! * scaleY,
-                    25f * ((scaleX + scaleY) / 2f),
+                    75f * ((scaleX + scaleY) / 2f),
                     paint
                 )
             }
