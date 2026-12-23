@@ -112,10 +112,10 @@ class DetectionOverlay(private val context: Context) {
                 }
                 canvas.drawOval(
                     RectF(
-                        (inspectMarkerX!! - 24f) * scaleX,
-                        (inspectMarkerY!! - 24f) * scaleY,
-                        (inspectMarkerX!! + 24f) * scaleX,
-                        (inspectMarkerY!! + 24f) * scaleY
+                        (inspectMarkerX!! - 24f) * scaleX - 20f,
+                        (inspectMarkerY!! - 24f) * scaleY - 20f,
+                        (inspectMarkerX!! + 24f) * scaleX - 20f,
+                        (inspectMarkerY!! + 24f) * scaleY - 20f
                     ),
                     paint
                 )
