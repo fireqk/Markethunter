@@ -121,13 +121,12 @@ class MainActivity : AppCompatActivity() {
         addSpace(content, 20)
 
         val note = TextView(this).apply {
-            text = "Версия 0.3 • Тестовый режим\n\n" +
-                "Зелёная рамка — найден цветной кандидат. " +
-                "Красная — кандидат не найден.\n\n" +
-                "Автоматическая покупка не реализована."
+            text = "Зелёная рамка — найден цветной кандидат. " +
+                "Красная — кандидат не найден."
             textSize = 13f
-            setTextColor(Color.LTGRAY)
-            setPadding(4, 8, 4, 8)
+            setTextColor(Color.BLACK)
+            setBackgroundColor(Color.parseColor("#BEE986"))
+            setPadding(12, 12, 12, 12)
         }
         content.addView(note)
 
