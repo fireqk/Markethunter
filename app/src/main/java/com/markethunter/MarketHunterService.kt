@@ -41,6 +41,8 @@ class MarketHunterService : AccessibilityService() {
     private var purchaseInProgress = false
     private var errorDialogHandled = false
     private var errorButtonAbsentFrames = 0
+    private var inspectExitHandled = false
+    private var inspectExitAbsentFrames = 0
     private var screenshotWidth = 0
     private var screenshotHeight = 0
     private var displayWidth = 0
@@ -230,6 +232,12 @@ class MarketHunterService : AccessibilityService() {
                             return
                         }
 
+                        if (refreshInProgress) {
+                            bitmap.recycle()
+                            captureInProgress = false
+                            return
+                        }
+
                         val metrics = resources.displayMetrics
                         screenshotWidth = bitmap.width
                         screenshotHeight = bitmap.height
@@ -277,6 +285,27 @@ class MarketHunterService : AccessibilityService() {
                         val target = detections.firstOrNull { it.detected }
                         val detectionNow = System.currentTimeMillis()
 
+                        val lowerForInspect = detections.firstOrNull { it.row == 3 }
+                        val inspectExitX =
+                            lowerForInspect?.let { it.left - 1510f } ?: -1f
+                        val inspectExitY = lowerForInspect?.let {
+                            (it.top + it.bottom) / 2f + 200f
+                        } ?: -1f
+
+                        val inspectExitVisible = lowerForInspect != null &&
+                            StickerColorDetector.hasBlueButtonColor(
+                                bitmap, inspectExitX, inspectExitY
+                            )
+
+                        if (inspectExitVisible) {
+                            inspectExitAbsentFrames = 0
+                        } else {
+                            inspectExitAbsentFrames++
+                            if (inspectExitAbsentFrames >= 5) {
+                                inspectExitHandled = false
+                            }
+                        }
+
                         val lowerForError = detections.firstOrNull { it.row == 3 }
                         val errorOkX = lowerForError?.let { it.left - 510f } ?: -1f
                         val errorOkY = lowerForError?.let {
@@ -297,7 +326,21 @@ class MarketHunterService : AccessibilityService() {
                             }
                         }
 
-                        if (errorButtonVisible) {
+                        if (inspectExitVisible) {
+                            if (!inspectExitHandled &&
+                                !purchaseInProgress &&
+                                !refreshInProgress &&
+                                inspectExitX >= 0f && inspectExitX < bitmap.width &&
+                                inspectExitY >= 0f && inspectExitY < bitmap.height
+                            ) {
+                                inspectExitHandled = true
+                                Log.i(
+                                    "MarketHunter",
+                                    "Выход из осмотра: X=${inspectExitX.toInt()}, Y=${inspectExitY.toInt()}"
+                                )
+                                tapAt(inspectExitX, inspectExitY)
+                            }
+                        } else if (errorButtonVisible) {
                             if (!errorDialogHandled &&
                                 !purchaseInProgress &&
                                 !refreshInProgress &&
@@ -570,7 +613,10 @@ class MarketHunterService : AccessibilityService() {
                                             "inspection"
                                         ).any { text.contains(it) }
 
-                                        if (inspectHint) {
+                                        if (inspectHint &&
+                                            !refreshInProgress &&
+                                            !purchaseInProgress
+                                        ) {
                                             tapBackArrow()
                                         }
                                     }
