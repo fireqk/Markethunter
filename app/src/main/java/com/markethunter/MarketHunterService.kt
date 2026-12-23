@@ -41,12 +41,30 @@ class MarketHunterService : AccessibilityService() {
     private var purchaseInProgress = false
     private var errorDialogHandled = false
     private var errorButtonAbsentFrames = 0
-    private var inspectExitHandled = false
-    private var inspectExitAbsentFrames = 0
+    private var blueHandTapHandled = false
+    private var blueHandTapInProgress = false
+    private var blueHandAbsentFrames = 0
     private var screenshotWidth = 0
     private var screenshotHeight = 0
     private var displayWidth = 0
     private var displayHeight = 0
+
+    private fun hasExactHandColor(bitmap: Bitmap): Boolean {
+        val centerX = 125
+        val centerY = 605
+        val radius = 25
+        val targetColor = 0x00849ACB
+        for (y in centerY - radius..centerY + radius) {
+            for (x in centerX - radius..centerX + radius) {
+                val dx = x - centerX
+                val dy = y - centerY
+                if (dx * dx + dy * dy > radius * radius) continue
+                if (x !in 0 until bitmap.width || y !in 0 until bitmap.height) continue
+                if ((bitmap.getPixel(x, y) and 0x00FFFFFF) == targetColor) return true
+            }
+        }
+        return false
+    }
 
     private fun tapAt(
         x: Float,
@@ -294,25 +312,6 @@ class MarketHunterService : AccessibilityService() {
                         val inspectTapX = inspectExitX
                         val inspectTapY = inspectExitY - 895f
 
-                        val inspectCheckX =
-                            inspectExitX - 20f * bitmap.width / displayWidth.coerceAtLeast(1)
-                        val inspectCheckY =
-                            inspectExitY - 20f * bitmap.height / displayHeight.coerceAtLeast(1)
-
-                        val inspectExitVisible = lowerForInspect != null &&
-                            StickerColorDetector.hasBlueButtonColor(
-                                bitmap, inspectCheckX, inspectCheckY
-                            )
-
-                        if (inspectExitVisible) {
-                            inspectExitAbsentFrames = 0
-                        } else {
-                            inspectExitAbsentFrames++
-                            if (inspectExitAbsentFrames >= 5) {
-                                inspectExitHandled = false
-                            }
-                        }
-
                         val lowerForError = detections.firstOrNull { it.row == 3 }
                         val errorOkX = lowerForError?.let { it.left - 510f } ?: -1f
                         val errorOkY = lowerForError?.let {
@@ -325,15 +324,21 @@ class MarketHunterService : AccessibilityService() {
                             StickerColorDetector.hasBlueButtonColor(
                                 bitmap, errorOkX, errorOkY
                             )
+                        val handColorDetected = hasExactHandColor(bitmap)
+                        detectionOverlay?.updateHandMarker(handColorDetected)
+
+                        if (handColorDetected) {
+                            blueHandAbsentFrames = 0
+                        } else {
+                            blueHandAbsentFrames++
+                            if (blueHandAbsentFrames >= 5) {
+                                blueHandTapHandled = false
+                            }
+                        }
 
                         detectionOverlay?.updateActionMarkers(
-                            inspectExitX.takeIf { it >= 0f },
-                            inspectExitY.takeIf { it >= 0f },
-                            inspectTapX.takeIf { it >= 0f },
-                            inspectTapY.takeIf { it >= 0f },
                             errorTapX.takeIf { it >= 0f },
                             errorTapY.takeIf { it >= 0f },
-                            inspectExitVisible,
                             errorButtonVisible
                         )
 
@@ -346,26 +351,30 @@ class MarketHunterService : AccessibilityService() {
                             }
                         }
 
-                        if (inspectExitVisible) {
-                            if (!inspectExitHandled &&
-                                !purchaseInProgress &&
-                                !refreshInProgress &&
-                                inspectTapX >= 0f && inspectTapX < bitmap.width &&
-                                inspectTapY >= 0f && inspectTapY < bitmap.height
-                            ) {
-                                inspectExitHandled = true
+                        if (handColorDetected && !blueHandTapHandled &&
+                            !errorButtonVisible &&
+                            !purchaseInProgress &&
+                            !refreshInProgress &&
+                            inspectTapX >= 0f && inspectTapX < bitmap.width &&
+                            inspectTapY >= 0f && inspectTapY < bitmap.height
+                        ) {
+                                blueHandTapHandled = true
+                                blueHandTapInProgress = true
                                 Log.i(
                                     "MarketHunter",
-                                    "Выход из осмотра: X=${inspectTapX.toInt()}, Y=${inspectTapY.toInt()}"
+                                    "Обнаружен цвет #849ACB: нажатие по прицелу X=${inspectTapX.toInt()}, Y=${inspectTapY.toInt()}"
                                 )
-                                if (!tapAt(
+                                tapAt(
                                     inspectTapX,
                                     inspectTapY,
-                                    afterCancelled = { inspectExitHandled = false }
-                                )) {
-                                    inspectExitHandled = false
-                                }
-                            }
+                                    afterCompleted = { blueHandTapInProgress = false },
+                                    afterCancelled = {
+                                        blueHandTapInProgress = false
+                                        blueHandTapHandled = false
+                                    }
+                                )
+                        } else if (blueHandTapInProgress) {
+                            // Ждём завершения нажатия по прицелу.
                         } else if (errorButtonVisible) {
                             if (!errorDialogHandled &&
                                 !purchaseInProgress &&
@@ -489,7 +498,7 @@ class MarketHunterService : AccessibilityService() {
 
                         if (!purchaseInProgress &&
                             !refreshInProgress &&
-                            !inspectExitVisible &&
+                            !blueHandTapInProgress &&
                             !errorButtonVisible &&
                             upperForRefresh != null &&
                             detectionNow - lastRefreshAt >= 5000L
