@@ -44,6 +44,9 @@ class MarketHunterService : AccessibilityService() {
     private var blueHandTapHandled = false
     private var blueHandTapInProgress = false
     private var blueHandAbsentFrames = 0
+    private var inspectCloseTapHandled = false
+    private var inspectCloseTapInProgress = false
+    private var inspectCloseAbsentFrames = 0
     private var screenshotWidth = 0
     private var screenshotHeight = 0
     private var displayWidth = 0
@@ -311,6 +314,8 @@ class MarketHunterService : AccessibilityService() {
                         } ?: -1f
                         val inspectTapX = inspectExitX
                         val inspectTapY = inspectExitY - 895f
+                        val inspectCloseTapX = inspectExitX - 10f
+                        val inspectCloseTapY = inspectExitY - 500f
 
                         val lowerForError = detections.firstOrNull { it.row == 3 }
                         val errorOkX = lowerForError?.let { it.left - 510f } ?: -1f
@@ -333,6 +338,14 @@ class MarketHunterService : AccessibilityService() {
                             inspectExitY.takeIf { it >= 0f },
                             inspectExitVisible
                         )
+                        if (inspectExitVisible) {
+                            inspectCloseAbsentFrames = 0
+                        } else {
+                            inspectCloseAbsentFrames++
+                            if (inspectCloseAbsentFrames >= 5) {
+                                inspectCloseTapHandled = false
+                            }
+                        }
                         val handColorDetected = hasExactHandColor(bitmap)
 
                         if (handColorDetected) {
@@ -359,7 +372,35 @@ class MarketHunterService : AccessibilityService() {
                             }
                         }
 
-                        if (handColorDetected && !blueHandTapHandled &&
+                        if (inspectExitVisible && !inspectCloseTapHandled &&
+                            !inspectCloseTapInProgress &&
+                            !purchaseInProgress &&
+                            !refreshInProgress &&
+                            inspectCloseTapX >= 0f &&
+                            inspectCloseTapX < bitmap.width &&
+                            inspectCloseTapY >= 0f &&
+                            inspectCloseTapY < bitmap.height
+                        ) {
+                            inspectCloseTapHandled = true
+                            inspectCloseTapInProgress = true
+                            Log.i(
+                                "MarketHunter",
+                                "Обнаружен цвет #37373F: нажатие X=${inspectCloseTapX.toInt()}, Y=${inspectCloseTapY.toInt()}"
+                            )
+                            tapAt(
+                                inspectCloseTapX,
+                                inspectCloseTapY,
+                                afterCompleted = {
+                                    inspectCloseTapInProgress = false
+                                },
+                                afterCancelled = {
+                                    inspectCloseTapInProgress = false
+                                    inspectCloseTapHandled = false
+                                }
+                            )
+                        } else if (inspectCloseTapInProgress) {
+                            // Ждём исчезновения цвета или завершения нажатия.
+                        } else if (handColorDetected && !blueHandTapHandled &&
                             !errorButtonVisible &&
                             !purchaseInProgress &&
                             !refreshInProgress &&
