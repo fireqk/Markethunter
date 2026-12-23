@@ -837,13 +837,20 @@ private object StickerColorDetector {
         bitmap: Bitmap,
         x: Float,
         y: Float,
-        radius: Int = 10
+        radius: Int = 24
     ): Boolean {
         val centerX = x.toInt()
         val centerY = y.toInt()
 
+        val radiusSquared = radius * radius
+
         for (py in (centerY - radius)..(centerY + radius)) {
             for (px in (centerX - radius)..(centerX + radius)) {
+                val dx = px - centerX
+                val dy = py - centerY
+
+                if (dx * dx + dy * dy > radiusSquared) continue
+
                 if (px !in 0 until bitmap.width ||
                     py !in 0 until bitmap.height
                 ) continue
