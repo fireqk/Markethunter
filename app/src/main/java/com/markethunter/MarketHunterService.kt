@@ -381,85 +381,8 @@ class MarketHunterService : AccessibilityService() {
                             if (noDetectionSince == 0L) {
                                 noDetectionSince = detectionNow
                             }
-
                             if (detectionNow - noDetectionSince >= 1200L) {
                                 purchaseGestureSent = false
-                            }
-
-                            if (detectionNow - noDetectionSince >= 5000L) {
-                                Log.i(
-                                    "MarketHunter",
-                                    "REFRESH CHECK: ожидание=${detectionNow - noDetectionSince}мс, purchase=$purchaseInProgress, refresh=$refreshInProgress, upper=${detections.firstOrNull { it.row == 1 } != null}, интервал=${detectionNow - lastRefreshAt}мс"
-                                )
-                                // Автообновление предложений каждые 3 секунды.
-                                val upper = detections.firstOrNull { it.row == 1 }
-
-                                if (!purchaseInProgress &&
-                                    !refreshInProgress &&
-                                    upper != null &&
-                                    detectionNow - lastRefreshAt >= 5000L
-                                ) {
-                                    val upperCenterX =
-                                        (upper.left + upper.right) / 2f
-                                    val upperCenterY =
-                                        (upper.top + upper.bottom) / 2f
-
-                                    val refreshX = upperCenterX - 67f - 1045f
-                                    val refreshY = upperCenterY - 15f - 105f
-
-                                    if (refreshX >= 0f && refreshX < bitmap.width &&
-                                        refreshY >= 0f && refreshY < bitmap.height
-                                    ) {
-                                        lastRefreshAt = detectionNow
-                                        refreshInProgress = true
-
-                                        Log.i(
-                                            "MarketHunter",
-                                            "Обновление предложений: X=${refreshX.toInt()}, Y=${refreshY.toInt()}"
-                                        )
-
-
-                                        detectionOverlay?.setBoxesVisible(false)
-                                        tapAt(
-                                            refreshX,
-                                            refreshY,
-                                            durationMs = 200L,
-                                            afterCompleted = {
-                                                handler.postDelayed({
-                                                    if (!purchaseInProgress) {
-                                                        tapAt(
-                                                            refreshX,
-                                                            refreshY,
-                                                            durationMs = 200L,
-                                                            afterCompleted = {
-                                                                handler.postDelayed({
-                                                                    detectionOverlay?.setBoxesVisible(true)
-                                                                    refreshInProgress = false
-                                                                }, 50L)
-                                                            },
-                                                            afterCancelled = {
-                                                                detectionOverlay?.setBoxesVisible(true)
-                                                                refreshInProgress = false
-                                                            }
-                                                        )
-                                                    } else {
-                                                        detectionOverlay?.setBoxesVisible(true)
-                                                        refreshInProgress = false
-                                                    }
-                                                }, 200L)
-                                            },
-                                            afterCancelled = {
-                                                detectionOverlay?.setBoxesVisible(true)
-                                                refreshInProgress = false
-                                            }
-                                        )
-                                    } else {
-                                        Log.w(
-                                            "MarketHunter",
-                                            "Точка обновления за пределами экрана"
-                                        )
-                                    }
-                                }
                             }
                         } else {
                             noDetectionSince = 0L
@@ -479,71 +402,6 @@ class MarketHunterService : AccessibilityService() {
                                     "MarketHunter",
                                     "Цель: строка ${target.row}, X=${targetX.toInt()}, Y=${targetY.toInt()}"
                                 )
-
-                                if (
-                                    purchaseGestureSent &&
-                                    !purchaseInProgress &&
-                                    !refreshInProgress &&
-                                    greenAfterPurchaseSince != 0L &&
-                                    detectionNow - greenAfterPurchaseSince >= 1000L
-                                ) {
-                                    val upper = detections.firstOrNull { it.row == 1 }
-                                    if (upper != null) {
-                                        val upperCenterX =
-                                            (upper.left + upper.right) / 2f
-                                        val upperCenterY =
-                                            (upper.top + upper.bottom) / 2f
-                                        val refreshX = upperCenterX - 67f - 1045f
-                                        val refreshY = upperCenterY - 15f - 105f
-
-                                        if (refreshX >= 0f && refreshX < bitmap.width &&
-                                            refreshY >= 0f && refreshY < bitmap.height
-                                        ) {
-                                            greenAfterPurchaseSince = 0L
-                                            lastRefreshAt = detectionNow
-                                            refreshInProgress = true
-                                            detectionOverlay?.setBoxesVisible(false)
-
-                                            tapAt(
-                                                refreshX,
-                                                refreshY,
-                                                durationMs = 200L,
-                                                afterCompleted = {
-                                                    handler.postDelayed({
-                                                        if (!purchaseInProgress) {
-                                                            tapAt(
-                                                                refreshX,
-                                                                refreshY,
-                                                                durationMs = 200L,
-                                                                afterCompleted = {
-                                                                handler.postDelayed({
-                                                                    detectionOverlay?.setBoxesVisible(true)
-                                                                    refreshInProgress = false
-                                                                }, 50L)
-                                                            },
-                                                                afterCancelled = {
-                                                                    detectionOverlay?.setBoxesVisible(true)
-                                                                    refreshInProgress = false
-                                                                    greenAfterPurchaseSince =
-                                                                        System.currentTimeMillis()
-                                                                }
-                                                            )
-                                                        } else {
-                                                            detectionOverlay?.setBoxesVisible(true)
-                                                            refreshInProgress = false
-                                                        }
-                                                    }, 200L)
-                                                },
-                                                afterCancelled = {
-                                                    detectionOverlay?.setBoxesVisible(true)
-                                                    refreshInProgress = false
-                                                    greenAfterPurchaseSince =
-                                                        System.currentTimeMillis()
-                                                }
-                                            )
-                                        }
-                                    }
-                                }
 
                                 if (!purchaseGestureSent) {
                                     purchaseInProgress = true
@@ -613,6 +471,77 @@ class MarketHunterService : AccessibilityService() {
                             } else {
                                 Log.w("MarketHunter", "Цель за пределами экрана")
                                 purchaseInProgress = false
+                            }
+                        }
+
+                        if (lastRefreshAt == 0L) {
+                            lastRefreshAt = detectionNow
+                        }
+
+                        val upperForRefresh = detections.firstOrNull {
+                            it.row == 1
+                        }
+
+                        if (!purchaseInProgress &&
+                            !refreshInProgress &&
+                            !inspectExitVisible &&
+                            !errorButtonVisible &&
+                            upperForRefresh != null &&
+                            detectionNow - lastRefreshAt >= 5000L
+                        ) {
+                            val upperCenterX =
+                                (upperForRefresh.left + upperForRefresh.right) / 2f
+                            val upperCenterY =
+                                (upperForRefresh.top + upperForRefresh.bottom) / 2f
+
+                            val refreshX = upperCenterX - 67f - 1045f
+                            val refreshY = upperCenterY - 15f - 105f
+
+                            if (refreshX >= 0f && refreshX < bitmap.width &&
+                                refreshY >= 0f && refreshY < bitmap.height
+                            ) {
+                                lastRefreshAt = detectionNow
+                                refreshInProgress = true
+                                detectionOverlay?.setBoxesVisible(false)
+
+                                Log.i(
+                                    "MarketHunter",
+                                    "Плановое обновление через 5 секунд: X=${refreshX.toInt()}, Y=${refreshY.toInt()}"
+                                )
+
+                                tapAt(
+                                    refreshX,
+                                    refreshY,
+                                    durationMs = 50L,
+                                    afterCompleted = {
+                                        handler.postDelayed({
+                                            if (!purchaseInProgress) {
+                                                tapAt(
+                                                    refreshX,
+                                                    refreshY,
+                                                    durationMs = 50L,
+                                                    afterCompleted = {
+                                                        handler.postDelayed({
+                                                            detectionOverlay?.setBoxesVisible(true)
+                                                            refreshInProgress = false
+                                                        }, 50L)
+                                                    },
+                                                    afterCancelled = {
+                                                        detectionOverlay?.setBoxesVisible(true)
+                                                        refreshInProgress = false
+                                                    }
+                                                )
+                                            } else {
+                                                detectionOverlay?.setBoxesVisible(true)
+                                                refreshInProgress = false
+                                            }
+                                        }, 100L)
+                                    },
+                                    afterCancelled = {
+                                        detectionOverlay?.setBoxesVisible(true)
+                                        refreshInProgress = false
+                                    }
+                                )
                             }
                         }
 

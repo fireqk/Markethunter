@@ -103,7 +103,6 @@ class DetectionOverlay(private val context: Context) {
 
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = 3f
-            val circleRadius = 24f * (scaleX + scaleY) / 2f
 
             if (inspectMarkerX != null && inspectMarkerY != null) {
                 paint.color = if (inspectColorDetected) {
@@ -111,10 +110,13 @@ class DetectionOverlay(private val context: Context) {
                 } else {
                     Color.rgb(240, 65, 65)
                 }
-                canvas.drawCircle(
-                    inspectMarkerX!! * scaleX,
-                    inspectMarkerY!! * scaleY,
-                    circleRadius,
+                canvas.drawOval(
+                    RectF(
+                        (inspectMarkerX!! - 24f) * scaleX,
+                        (inspectMarkerY!! - 24f) * scaleY,
+                        (inspectMarkerX!! + 24f) * scaleX,
+                        (inspectMarkerY!! + 24f) * scaleY
+                    ),
                     paint
                 )
             }
@@ -125,10 +127,13 @@ class DetectionOverlay(private val context: Context) {
                 } else {
                     Color.rgb(240, 65, 65)
                 }
-                canvas.drawCircle(
-                    okMarkerX!! * scaleX,
-                    okMarkerY!! * scaleY,
-                    circleRadius,
+                canvas.drawOval(
+                    RectF(
+                        (okMarkerX!! - 24f) * scaleX,
+                        (okMarkerY!! - 24f) * scaleY,
+                        (okMarkerX!! + 24f) * scaleX,
+                        (okMarkerY!! + 24f) * scaleY
+                    ),
                     paint
                 )
             }
