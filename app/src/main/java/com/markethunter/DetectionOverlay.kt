@@ -38,6 +38,8 @@ class DetectionOverlay(private val context: Context) {
     private var inspectTapMarkerY: Float? = null
     private var okMarkerX: Float? = null
     private var okMarkerY: Float? = null
+    private var inspectColorDetected = false
+    private var okColorDetected = false
     private val buttonBoxes = mutableListOf<Box>()
     private var attached = false
     private var sourceWidth = 0
@@ -81,9 +83,7 @@ class DetectionOverlay(private val context: Context) {
             paint.color = Color.YELLOW
 
             val markers = listOf(
-                Pair(inspectMarkerX, inspectMarkerY),
                 Pair(inspectTapMarkerX, inspectTapMarkerY),
-                Pair(okMarkerX, okMarkerY),
                 Pair(targetX, targetY)
             )
 
@@ -99,6 +99,38 @@ class DetectionOverlay(private val context: Context) {
                         mx * scaleX, (my + 18f) * scaleY, paint
                     )
                 }
+            }
+
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = 3f
+            val circleRadius = 24f * (scaleX + scaleY) / 2f
+
+            if (inspectMarkerX != null && inspectMarkerY != null) {
+                paint.color = if (inspectColorDetected) {
+                    Color.rgb(40, 220, 100)
+                } else {
+                    Color.rgb(240, 65, 65)
+                }
+                canvas.drawCircle(
+                    inspectMarkerX!! * scaleX,
+                    inspectMarkerY!! * scaleY,
+                    circleRadius,
+                    paint
+                )
+            }
+
+            if (okMarkerX != null && okMarkerY != null) {
+                paint.color = if (okColorDetected) {
+                    Color.rgb(40, 220, 100)
+                } else {
+                    Color.rgb(240, 65, 65)
+                }
+                canvas.drawCircle(
+                    okMarkerX!! * scaleX,
+                    okMarkerY!! * scaleY,
+                    circleRadius,
+                    paint
+                )
             }
 
             paint.color = Color.rgb(40, 190, 255)
@@ -133,7 +165,9 @@ class DetectionOverlay(private val context: Context) {
         inspectTapX: Float?,
         inspectTapY: Float?,
         okX: Float?,
-        okY: Float?
+        okY: Float?,
+        inspectDetected: Boolean,
+        okDetected: Boolean
     ) {
         if (inspectX != null && inspectY != null) {
             inspectMarkerX = inspectX
@@ -147,6 +181,8 @@ class DetectionOverlay(private val context: Context) {
             okMarkerX = okX
             okMarkerY = okY
         }
+        inspectColorDetected = inspectDetected
+        okColorDetected = okDetected
         overlayView.invalidate()
     }
 
