@@ -435,7 +435,7 @@ class MarketHunterService : AccessibilityService() {
                                                                 handler.postDelayed({
                                                                     detectionOverlay?.setBoxesVisible(true)
                                                                     refreshInProgress = false
-                                                                }, 20L)
+                                                                }, 50L)
                                                             },
                                                             afterCancelled = {
                                                                 detectionOverlay?.setBoxesVisible(true)
@@ -519,7 +519,7 @@ class MarketHunterService : AccessibilityService() {
                                                                 handler.postDelayed({
                                                                     detectionOverlay?.setBoxesVisible(true)
                                                                     refreshInProgress = false
-                                                                }, 20L)
+                                                                }, 50L)
                                                             },
                                                                 afterCancelled = {
                                                                     detectionOverlay?.setBoxesVisible(true)
