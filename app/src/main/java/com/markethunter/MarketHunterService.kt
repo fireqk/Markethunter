@@ -35,6 +35,7 @@ class MarketHunterService : AccessibilityService() {
     private var ocrInProgress = false
     private var purchaseGestureSent = false
     private var noDetectionSince = 0L
+    private var greenAfterPurchaseSince = 0L
     private var lastRefreshAt = 0L
     private var refreshInProgress = false
     private var purchaseInProgress = false
@@ -46,6 +47,7 @@ class MarketHunterService : AccessibilityService() {
     private fun tapAt(
         x: Float,
         y: Float,
+        durationMs: Long = 300L,
         afterCompleted: (() -> Unit)? = null,
         afterCancelled: (() -> Unit)? = null
     ): Boolean {
@@ -64,7 +66,7 @@ class MarketHunterService : AccessibilityService() {
         }
 
         val gesture = GestureDescription.Builder()
-            .addStroke(GestureDescription.StrokeDescription(path, 0, 300))
+            .addStroke(GestureDescription.StrokeDescription(path, 0, durationMs))
             .build()
 
         val callback = object : AccessibilityService.GestureResultCallback() {
@@ -119,6 +121,8 @@ class MarketHunterService : AccessibilityService() {
                         detectionOverlay?.setBoxesVisible(true)
                         refreshInProgress = false
                         purchaseInProgress = false
+                        greenAfterPurchaseSince = 0L
+                        purchaseGestureSent = false
                         getSharedPreferences("mh", MODE_PRIVATE).edit()
                             .putBoolean("enabled", true)
                             .putBoolean("paused", true)
@@ -130,6 +134,8 @@ class MarketHunterService : AccessibilityService() {
                         detectionOverlay?.setBoxesVisible(true)
                         refreshInProgress = false
                         purchaseInProgress = false
+                        greenAfterPurchaseSince = 0L
+                        purchaseGestureSent = false
                         getSharedPreferences("mh", MODE_PRIVATE).edit()
                             .putBoolean("enabled", false)
                             .putBoolean("paused", false)
@@ -270,6 +276,7 @@ class MarketHunterService : AccessibilityService() {
                         val detectionNow = System.currentTimeMillis()
 
                         if (target == null) {
+                            greenAfterPurchaseSince = 0L
                             if (noDetectionSince == 0L) {
                                 noDetectionSince = detectionNow
                             }
@@ -311,16 +318,18 @@ class MarketHunterService : AccessibilityService() {
                                         )
 
 
+                                        detectionOverlay?.setBoxesVisible(false)
                                         tapAt(
                                             refreshX,
                                             refreshY,
+                                            durationMs = 200L,
                                             afterCompleted = {
-                                                detectionOverlay?.setBoxesVisible(false)
                                                 handler.postDelayed({
                                                     if (!purchaseInProgress) {
                                                         tapAt(
                                                             refreshX,
                                                             refreshY,
+                                                            durationMs = 200L,
                                                             afterCompleted = {
                                                                 detectionOverlay?.setBoxesVisible(true)
                                                                 refreshInProgress = false
@@ -368,6 +377,69 @@ class MarketHunterService : AccessibilityService() {
                                     "Цель: строка ${target.row}, X=${targetX.toInt()}, Y=${targetY.toInt()}"
                                 )
 
+                                if (
+                                    purchaseGestureSent &&
+                                    !purchaseInProgress &&
+                                    !refreshInProgress &&
+                                    greenAfterPurchaseSince != 0L &&
+                                    detectionNow - greenAfterPurchaseSince >= 500L
+                                ) {
+                                    val upper = detections.firstOrNull { it.row == 1 }
+                                    if (upper != null) {
+                                        val upperCenterX =
+                                            (upper.left + upper.right) / 2f
+                                        val upperCenterY =
+                                            (upper.top + upper.bottom) / 2f
+                                        val refreshX = upperCenterX - 67f - 1045f
+                                        val refreshY = upperCenterY - 15f - 105f
+
+                                        if (refreshX >= 0f && refreshX < bitmap.width &&
+                                            refreshY >= 0f && refreshY < bitmap.height
+                                        ) {
+                                            greenAfterPurchaseSince = 0L
+                                            lastRefreshAt = detectionNow
+                                            refreshInProgress = true
+                                            detectionOverlay?.setBoxesVisible(false)
+
+                                            tapAt(
+                                                refreshX,
+                                                refreshY,
+                                                durationMs = 200L,
+                                                afterCompleted = {
+                                                    handler.postDelayed({
+                                                        if (!purchaseInProgress) {
+                                                            tapAt(
+                                                                refreshX,
+                                                                refreshY,
+                                                                durationMs = 200L,
+                                                                afterCompleted = {
+                                                                    detectionOverlay?.setBoxesVisible(true)
+                                                                    refreshInProgress = false
+                                                                },
+                                                                afterCancelled = {
+                                                                    detectionOverlay?.setBoxesVisible(true)
+                                                                    refreshInProgress = false
+                                                                    greenAfterPurchaseSince =
+                                                                        System.currentTimeMillis()
+                                                                }
+                                                            )
+                                                        } else {
+                                                            detectionOverlay?.setBoxesVisible(true)
+                                                            refreshInProgress = false
+                                                        }
+                                                    }, 200L)
+                                                },
+                                                afterCancelled = {
+                                                    detectionOverlay?.setBoxesVisible(true)
+                                                    refreshInProgress = false
+                                                    greenAfterPurchaseSince =
+                                                        System.currentTimeMillis()
+                                                }
+                                            )
+                                        }
+                                    }
+                                }
+
                                 if (!purchaseGestureSent) {
                                     purchaseInProgress = true
                                     purchaseGestureSent = tapAt(
@@ -405,6 +477,8 @@ class MarketHunterService : AccessibilityService() {
                                                             confirmY,
                                                             afterCompleted = {
                                                                 purchaseInProgress = false
+                                                                greenAfterPurchaseSince =
+                                                                    System.currentTimeMillis()
                                                             },
                                                             afterCancelled = {
                                                                 purchaseInProgress = false
