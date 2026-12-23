@@ -35,7 +35,9 @@ class DetectionOverlay(private val context: Context) {
     private var okMarkerX: Float? = null
     private var okMarkerY: Float? = null
     private var okColorDetected = false
-    private var handColorDetected = false
+    private var inspectMarkerX: Float? = null
+    private var inspectMarkerY: Float? = null
+    private var inspectColorDetected = false
     private val buttonBoxes = mutableListOf<Box>()
     private var attached = false
     private var sourceWidth = 0
@@ -96,12 +98,19 @@ class DetectionOverlay(private val context: Context) {
 
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = 3f
-            paint.color = if (handColorDetected) {
-                Color.rgb(40, 220, 100)
-            } else {
-                Color.rgb(240, 65, 65)
+            if (inspectMarkerX != null && inspectMarkerY != null) {
+                paint.color = if (inspectColorDetected) {
+                    Color.rgb(40, 220, 100)
+                } else {
+                    Color.rgb(240, 65, 65)
+                }
+                canvas.drawCircle(
+                    inspectMarkerX!! * scaleX,
+                    inspectMarkerY!! * scaleY,
+                    25f * ((scaleX + scaleY) / 2f),
+                    paint
+                )
             }
-            canvas.drawCircle(95f * scaleX, 965f * scaleY, 25f * ((scaleX + scaleY) / 2f), paint)
 
             if (okMarkerX != null && okMarkerY != null) {
                 paint.color = if (okColorDetected) {
@@ -159,8 +168,10 @@ class DetectionOverlay(private val context: Context) {
         overlayView.invalidate()
     }
 
-    fun updateHandMarker(detected: Boolean) {
-        handColorDetected = detected
+    fun updateInspectMarker(x: Float?, y: Float?, detected: Boolean) {
+        inspectMarkerX = x
+        inspectMarkerY = y
+        inspectColorDetected = detected
         overlayView.invalidate()
     }
 

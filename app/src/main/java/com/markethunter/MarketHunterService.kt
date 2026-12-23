@@ -324,8 +324,16 @@ class MarketHunterService : AccessibilityService() {
                             StickerColorDetector.hasBlueButtonColor(
                                 bitmap, errorOkX, errorOkY
                             )
+                        val inspectExitVisible = lowerForInspect != null &&
+                            StickerColorDetector.hasBlueButtonColor(
+                                bitmap, inspectExitX, inspectExitY
+                            )
+                        detectionOverlay?.updateInspectMarker(
+                            inspectExitX.takeIf { it >= 0f },
+                            inspectExitY.takeIf { it >= 0f },
+                            inspectExitVisible
+                        )
                         val handColorDetected = hasExactHandColor(bitmap)
-                        detectionOverlay?.updateHandMarker(handColorDetected)
 
                         if (handColorDetected) {
                             blueHandAbsentFrames = 0
