@@ -325,7 +325,7 @@ class MarketHunterService : AccessibilityService() {
                                 bitmap, errorOkX, errorOkY
                             )
                         val inspectExitVisible = lowerForInspect != null &&
-                            StickerColorDetector.hasBlueButtonColor(
+                            StickerColorDetector.hasInspectCloseColor(
                                 bitmap, inspectExitX, inspectExitY, radius = 72
                             )
                         detectionOverlay?.updateInspectMarker(
@@ -810,6 +810,36 @@ private object StickerColorDetector {
                 if (Color.red(color) in 97..167 &&
                     Color.green(color) in 121..191 &&
                     Color.blue(color) in 168..238
+                ) return true
+            }
+        }
+        return false
+    }
+
+    fun hasInspectCloseColor(
+        bitmap: Bitmap,
+        x: Float,
+        y: Float,
+        radius: Int = 72
+    ): Boolean {
+        val centerX = x.toInt()
+        val centerY = y.toInt()
+        val radiusSquared = radius * radius
+
+        for (py in (centerY - radius)..(centerY + radius)) {
+            for (px in (centerX - radius)..(centerX + radius)) {
+                val dx = px - centerX
+                val dy = py - centerY
+
+                if (dx * dx + dy * dy > radiusSquared) continue
+                if (px !in 0 until bitmap.width ||
+                    py !in 0 until bitmap.height
+                ) continue
+
+                val color = bitmap.getPixel(px, py)
+                if (Color.red(color) == 55 &&
+                    Color.green(color) == 55 &&
+                    Color.blue(color) == 63
                 ) return true
             }
         }
