@@ -34,6 +34,8 @@ class DetectionOverlay(private val context: Context) {
     private var targetY: Float? = null
     private var inspectMarkerX: Float? = null
     private var inspectMarkerY: Float? = null
+    private var inspectTapMarkerX: Float? = null
+    private var inspectTapMarkerY: Float? = null
     private var okMarkerX: Float? = null
     private var okMarkerY: Float? = null
     private val buttonBoxes = mutableListOf<Box>()
@@ -80,6 +82,7 @@ class DetectionOverlay(private val context: Context) {
 
             val markers = listOf(
                 Pair(inspectMarkerX, inspectMarkerY),
+                Pair(inspectTapMarkerX, inspectTapMarkerY),
                 Pair(okMarkerX, okMarkerY),
                 Pair(targetX, targetY)
             )
@@ -127,12 +130,18 @@ class DetectionOverlay(private val context: Context) {
     fun updateActionMarkers(
         inspectX: Float?,
         inspectY: Float?,
+        inspectTapX: Float?,
+        inspectTapY: Float?,
         okX: Float?,
         okY: Float?
     ) {
         if (inspectX != null && inspectY != null) {
             inspectMarkerX = inspectX
             inspectMarkerY = inspectY
+        }
+        if (inspectTapX != null && inspectTapY != null) {
+            inspectTapMarkerX = inspectTapX
+            inspectTapMarkerY = inspectTapY
         }
         if (okX != null && okY != null) {
             okMarkerX = okX

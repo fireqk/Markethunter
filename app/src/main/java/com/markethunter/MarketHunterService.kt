@@ -287,10 +287,12 @@ class MarketHunterService : AccessibilityService() {
 
                         val lowerForInspect = detections.firstOrNull { it.row == 3 }
                         val inspectExitX =
-                            lowerForInspect?.let { it.left - 1510f } ?: -1f
+                            lowerForInspect?.let { it.left - 1610f } ?: -1f
                         val inspectExitY = lowerForInspect?.let {
                             (it.top + it.bottom) / 2f + 200f
                         } ?: -1f
+                        val inspectTapX = inspectExitX
+                        val inspectTapY = inspectExitY - 600f
 
                         val inspectExitVisible = lowerForInspect != null &&
                             StickerColorDetector.hasBlueButtonColor(
@@ -311,12 +313,16 @@ class MarketHunterService : AccessibilityService() {
                         val errorOkY = lowerForError?.let {
                             (it.top + it.bottom) / 2f
                         } ?: -1f
+                        val errorTapX = errorOkX
+                        val errorTapY = errorOkY - 60f
 
                         detectionOverlay?.updateActionMarkers(
                             inspectExitX.takeIf { it >= 0f },
                             inspectExitY.takeIf { it >= 0f },
-                            errorOkX.takeIf { it >= 0f },
-                            errorOkY.takeIf { it >= 0f }
+                            inspectTapX.takeIf { it >= 0f },
+                            inspectTapY.takeIf { it >= 0f },
+                            errorTapX.takeIf { it >= 0f },
+                            errorTapY.takeIf { it >= 0f }
                         )
 
                         val errorButtonVisible = lowerForError != null &&
@@ -337,30 +343,30 @@ class MarketHunterService : AccessibilityService() {
                             if (!inspectExitHandled &&
                                 !purchaseInProgress &&
                                 !refreshInProgress &&
-                                inspectExitX >= 0f && inspectExitX < bitmap.width &&
-                                inspectExitY >= 0f && inspectExitY < bitmap.height
+                                inspectTapX >= 0f && inspectTapX < bitmap.width &&
+                                inspectTapY >= 0f && inspectTapY < bitmap.height
                             ) {
                                 inspectExitHandled = true
                                 Log.i(
                                     "MarketHunter",
-                                    "Выход из осмотра: X=${inspectExitX.toInt()}, Y=${inspectExitY.toInt()}"
+                                    "Выход из осмотра: X=${inspectTapX.toInt()}, Y=${inspectTapY.toInt()}"
                                 )
-                                tapAt(inspectExitX, inspectExitY)
+                                tapAt(inspectTapX, inspectTapY)
                             }
                         } else if (errorButtonVisible) {
                             if (!errorDialogHandled &&
                                 !purchaseInProgress &&
                                 !refreshInProgress &&
-                                errorOkX >= 0f && errorOkX < bitmap.width &&
-                                errorOkY >= 0f && errorOkY < bitmap.height
+                                errorTapX >= 0f && errorTapX < bitmap.width &&
+                                errorTapY >= 0f && errorTapY < bitmap.height
                             ) {
                                 errorDialogHandled = true
                                 greenAfterPurchaseSince = 0L
                                 Log.i(
                                     "MarketHunter",
-                                    "Окно ошибки: нажатие ОК X=${errorOkX.toInt()}, Y=${errorOkY.toInt()}"
+                                    "Окно ошибки: нажатие ОК X=${errorTapX.toInt()}, Y=${errorTapY.toInt()}"
                                 )
-                                tapAt(errorOkX, errorOkY)
+                                tapAt(errorTapX, errorTapY)
                             }
                         } else if (target == null) {
                             greenAfterPurchaseSince = 0L
