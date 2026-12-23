@@ -39,6 +39,8 @@ class MarketHunterService : AccessibilityService() {
     private var lastRefreshAt = 0L
     private var refreshInProgress = false
     private var purchaseInProgress = false
+    private var errorDialogHandled = false
+    private var errorButtonAbsentFrames = 0
     private var screenshotWidth = 0
     private var screenshotHeight = 0
     private var displayWidth = 0
@@ -275,7 +277,42 @@ class MarketHunterService : AccessibilityService() {
                         val target = detections.firstOrNull { it.detected }
                         val detectionNow = System.currentTimeMillis()
 
-                        if (target == null) {
+                        val lowerForError = detections.firstOrNull { it.row == 3 }
+                        val errorOkX = lowerForError?.let { it.left - 510f } ?: -1f
+                        val errorOkY = lowerForError?.let {
+                            (it.top + it.bottom) / 2f
+                        } ?: -1f
+
+                        val errorButtonVisible = lowerForError != null &&
+                            StickerColorDetector.hasBlueButtonColor(
+                                bitmap, errorOkX, errorOkY
+                            )
+
+                        if (errorButtonVisible) {
+                            errorButtonAbsentFrames = 0
+                        } else {
+                            errorButtonAbsentFrames++
+                            if (errorButtonAbsentFrames >= 5) {
+                                errorDialogHandled = false
+                            }
+                        }
+
+                        if (errorButtonVisible) {
+                            if (!errorDialogHandled &&
+                                !purchaseInProgress &&
+                                !refreshInProgress &&
+                                errorOkX >= 0f && errorOkX < bitmap.width &&
+                                errorOkY >= 0f && errorOkY < bitmap.height
+                            ) {
+                                errorDialogHandled = true
+                                greenAfterPurchaseSince = 0L
+                                Log.i(
+                                    "MarketHunter",
+                                    "Окно ошибки: нажатие ОК X=${errorOkX.toInt()}, Y=${errorOkY.toInt()}"
+                                )
+                                tapAt(errorOkX, errorOkY)
+                            }
+                        } else if (target == null) {
                             greenAfterPurchaseSince = 0L
                             if (noDetectionSince == 0L) {
                                 noDetectionSince = detectionNow
@@ -382,7 +419,7 @@ class MarketHunterService : AccessibilityService() {
                                     !purchaseInProgress &&
                                     !refreshInProgress &&
                                     greenAfterPurchaseSince != 0L &&
-                                    detectionNow - greenAfterPurchaseSince >= 500L
+                                    detectionNow - greenAfterPurchaseSince >= 1000L
                                 ) {
                                     val upper = detections.firstOrNull { it.row == 1 }
                                     if (upper != null) {
@@ -723,6 +760,31 @@ private object StickerColorDetector {
             (top + bestBottom).toFloat(),
             true
         )
+    }
+
+    fun hasBlueButtonColor(
+        bitmap: Bitmap,
+        x: Float,
+        y: Float,
+        radius: Int = 10
+    ): Boolean {
+        val centerX = x.toInt()
+        val centerY = y.toInt()
+
+        for (py in (centerY - radius)..(centerY + radius)) {
+            for (px in (centerX - radius)..(centerX + radius)) {
+                if (px !in 0 until bitmap.width ||
+                    py !in 0 until bitmap.height
+                ) continue
+
+                val color = bitmap.getPixel(px, py)
+                if (Color.red(color) in 97..167 &&
+                    Color.green(color) in 121..191 &&
+                    Color.blue(color) in 168..238
+                ) return true
+            }
+        }
+        return false
     }
 
     fun detect(bitmap: Bitmap): List<Candidate> {
