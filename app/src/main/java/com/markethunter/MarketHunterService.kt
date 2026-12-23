@@ -314,7 +314,7 @@ class MarketHunterService : AccessibilityService() {
                             (it.top + it.bottom) / 2f
                         } ?: -1f
                         val errorTapX = errorOkX
-                        val errorTapY = errorOkY - 60f
+                        val errorTapY = errorOkY
 
                         detectionOverlay?.updateActionMarkers(
                             inspectExitX.takeIf { it >= 0f },
