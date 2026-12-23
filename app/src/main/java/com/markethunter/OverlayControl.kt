@@ -23,7 +23,7 @@ class OverlayControl(
     private val panel = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(16, 13, 16, 13)
-        background = rounded(Color.rgb(25, 24, 39), 20).apply {
+        background = rounded(Color.parseColor("#BEE986"), 20).apply {
             setStroke(1, Color.rgb(75, 69, 105))
         }
         elevation = 12f
@@ -32,7 +32,7 @@ class OverlayControl(
     private val status = TextView(context).apply {
         text = "MARKET HUNTER"
         textSize = 12f
-        setTextColor(Color.WHITE)
+        setTextColor(Color.BLACK)
         typeface = Typeface.DEFAULT_BOLD
         letterSpacing = 0.08f
         setPadding(3, 2, 3, 12)
@@ -85,7 +85,7 @@ class OverlayControl(
             text = title
             textSize = 12f
             isAllCaps = false
-            setTextColor(Color.WHITE)
+            setTextColor(Color.BLACK)
             typeface = Typeface.DEFAULT_BOLD
             background = rounded(color, 14)
             setPadding(4, 0, 4, 0)

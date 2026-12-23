@@ -411,8 +411,10 @@ class MarketHunterService : AccessibilityService() {
                                                             refreshY,
                                                             durationMs = 200L,
                                                             afterCompleted = {
-                                                                detectionOverlay?.setBoxesVisible(true)
-                                                                refreshInProgress = false
+                                                                handler.postDelayed({
+                                                                    detectionOverlay?.setBoxesVisible(true)
+                                                                    refreshInProgress = false
+                                                                }, 20L)
                                                             },
                                                             afterCancelled = {
                                                                 detectionOverlay?.setBoxesVisible(true)
@@ -493,9 +495,11 @@ class MarketHunterService : AccessibilityService() {
                                                                 refreshY,
                                                                 durationMs = 200L,
                                                                 afterCompleted = {
+                                                                handler.postDelayed({
                                                                     detectionOverlay?.setBoxesVisible(true)
                                                                     refreshInProgress = false
-                                                                },
+                                                                }, 20L)
+                                                            },
                                                                 afterCancelled = {
                                                                     detectionOverlay?.setBoxesVisible(true)
                                                                     refreshInProgress = false

@@ -124,9 +124,8 @@ class MainActivity : AppCompatActivity() {
             text = "Зелёная рамка — найден цветной кандидат. " +
                 "Красная — кандидат не найден."
             textSize = 13f
-            setTextColor(Color.BLACK)
-            setBackgroundColor(Color.parseColor("#BEE986"))
-            setPadding(12, 12, 12, 12)
+            setTextColor(Color.LTGRAY)
+            setPadding(4, 8, 4, 8)
         }
         content.addView(note)
 
