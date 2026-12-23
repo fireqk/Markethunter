@@ -314,7 +314,7 @@ class MarketHunterService : AccessibilityService() {
                             (it.top + it.bottom) / 2f
                         } ?: -1f
                         val errorTapX = errorOkX
-                        val errorTapY = errorOkY
+                        val errorTapY = errorOkY - 60f
 
                         detectionOverlay?.updateActionMarkers(
                             inspectExitX.takeIf { it >= 0f },
@@ -351,7 +351,13 @@ class MarketHunterService : AccessibilityService() {
                                     "MarketHunter",
                                     "Выход из осмотра: X=${inspectTapX.toInt()}, Y=${inspectTapY.toInt()}"
                                 )
-                                tapAt(inspectTapX, inspectTapY)
+                                if (!tapAt(
+                                    inspectTapX,
+                                    inspectTapY,
+                                    afterCancelled = { inspectExitHandled = false }
+                                )) {
+                                    inspectExitHandled = false
+                                }
                             }
                         } else if (errorButtonVisible) {
                             if (!errorDialogHandled &&
