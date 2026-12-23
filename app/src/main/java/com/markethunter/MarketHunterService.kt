@@ -287,12 +287,12 @@ class MarketHunterService : AccessibilityService() {
 
                         val lowerForInspect = detections.firstOrNull { it.row == 3 }
                         val inspectExitX =
-                            lowerForInspect?.let { it.left - 1610f } ?: -1f
+                            lowerForInspect?.let { it.left - 1670f } ?: -1f
                         val inspectExitY = lowerForInspect?.let {
-                            (it.top + it.bottom) / 2f + 200f
+                            (it.top + it.bottom) / 2f + 195f
                         } ?: -1f
                         val inspectTapX = inspectExitX
-                        val inspectTapY = inspectExitY - 600f
+                        val inspectTapY = inspectExitY - 995f
 
                         val inspectExitVisible = lowerForInspect != null &&
                             StickerColorDetector.hasBlueButtonColor(
