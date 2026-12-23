@@ -101,7 +101,7 @@ class DetectionOverlay(private val context: Context) {
             } else {
                 Color.rgb(240, 65, 65)
             }
-            canvas.drawCircle(125f * scaleX, 605f * scaleY, 25f * ((scaleX + scaleY) / 2f), paint)
+            canvas.drawCircle(95f * scaleX, 905f * scaleY, 25f * ((scaleX + scaleY) / 2f), paint)
 
             if (okMarkerX != null && okMarkerY != null) {
                 paint.color = if (okColorDetected) {

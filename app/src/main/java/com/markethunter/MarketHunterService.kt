@@ -50,8 +50,8 @@ class MarketHunterService : AccessibilityService() {
     private var displayHeight = 0
 
     private fun hasExactHandColor(bitmap: Bitmap): Boolean {
-        val centerX = 125
-        val centerY = 605
+        val centerX = 95
+        val centerY = 905
         val radius = 25
         val targetColor = 0x00849ACB
         for (y in centerY - radius..centerY + radius) {
