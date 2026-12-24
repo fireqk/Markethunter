@@ -315,7 +315,7 @@ class MarketHunterService : AccessibilityService() {
                         val inspectTapX = inspectExitX
                         val inspectTapY = inspectExitY - 895f
                         val inspectCloseTapX = inspectExitX - 10f
-                        val inspectCloseTapY = inspectExitY - 500f
+                        val inspectCloseTapY = inspectExitY - 1000f
 
                         val lowerForError = detections.firstOrNull { it.row == 3 }
                         val errorOkX = lowerForError?.let { it.left - 510f } ?: -1f
