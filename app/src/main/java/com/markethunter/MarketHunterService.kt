@@ -72,7 +72,7 @@ class MarketHunterService : AccessibilityService() {
     private fun tapAt(
         x: Float,
         y: Float,
-        durationMs: Long = 3L,
+        durationMs: Long = 1L,
         afterCompleted: (() -> Unit)? = null,
         afterCancelled: (() -> Unit)? = null
     ): Boolean {
@@ -220,7 +220,7 @@ class MarketHunterService : AccessibilityService() {
             }
 
             scheduleCapture()
-        }, 3L)
+        }, 1L)
     }
 
     private fun captureAndAnalyze() {
@@ -510,7 +510,7 @@ class MarketHunterService : AccessibilityService() {
                                                                 purchaseInProgress = false
                                                             }
                                                         )
-                                                    }, 7L)
+                                                    }, 5L)
                                                 } else {
                                                     Log.w(
                                                         "MarketHunter",
@@ -574,14 +574,14 @@ class MarketHunterService : AccessibilityService() {
                                 tapAt(
                                     refreshX,
                                     refreshY,
-                                    durationMs = 3L,
+                                    durationMs = 1L,
                                     afterCompleted = {
                                         handler.postDelayed({
                                             if (!purchaseInProgress) {
                                                 tapAt(
                                                     refreshX,
                                                     refreshY,
-                                                    durationMs = 3L,
+                                                    durationMs = 1L,
                                                     afterCompleted = {
                                                         refreshInProgress = false
                                                     },
@@ -592,7 +592,7 @@ class MarketHunterService : AccessibilityService() {
                                             } else {
                                                 refreshInProgress = false
                                             }
-                                        }, 20L)
+                                        }, 10L)
                                     },
                                     afterCancelled = {
 
