@@ -28,12 +28,13 @@ class OverlayControl(
         background = GradientDrawable(
             GradientDrawable.Orientation.TL_BR,
             intArrayOf(
-                Color.argb(205, 238, 232, 218),
-                Color.argb(185, 218, 210, 192)
+                Color.argb(220, 35, 35, 38),
+                Color.argb(195, 76, 76, 80),
+                Color.argb(215, 30, 30, 33)
             )
         ).apply {
             cornerRadius = 20f
-            setStroke(1, Color.argb(170, 255, 255, 255))
+            setStroke(1, Color.argb(190, 215, 215, 220))
         }
         elevation = 12f
     }
