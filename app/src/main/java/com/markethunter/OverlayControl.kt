@@ -25,8 +25,15 @@ class OverlayControl(
     private val panel = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(16, 13, 16, 13)
-        background = rounded(Color.parseColor("#BEE986"), 20).apply {
-            setStroke(1, Color.rgb(75, 69, 105))
+        background = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            intArrayOf(
+                Color.parseColor("#E6252D3B"),
+                Color.parseColor("#D9141B28")
+            )
+        ).apply {
+            cornerRadius = 20f
+            setStroke(1, Color.argb(100, 255, 255, 255))
         }
         elevation = 12f
     }
@@ -34,7 +41,7 @@ class OverlayControl(
     private val status = TextView(context).apply {
         text = "MARKET HUNTER"
         textSize = 12f
-        setTextColor(Color.BLACK)
+        setTextColor(Color.WHITE)
         typeface = Typeface.DEFAULT_BOLD
         letterSpacing = 0.08f
         setPadding(3, 2, 3, 12)
@@ -87,9 +94,14 @@ class OverlayControl(
             text = title
             textSize = 12f
             isAllCaps = false
-            setTextColor(Color.BLACK)
+            setTextColor(Color.WHITE)
             typeface = Typeface.DEFAULT_BOLD
-            background = rounded(color, 14)
+            background = rounded(
+                Color.argb(190, Color.red(color), Color.green(color), Color.blue(color)),
+                14
+            ).apply {
+                setStroke(1, Color.argb(125, 255, 255, 255))
+            }
             setPadding(4, 0, 4, 0)
             stateListAnimator = null
             setOnClickListener { action() }
