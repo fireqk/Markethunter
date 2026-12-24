@@ -506,6 +506,7 @@ class MarketHunterService : AccessibilityService() {
                                     purchaseGestureSent = tapAt(
                                         targetX,
                                         targetY,
+                                        durationMs = 50L,
                                         afterCompleted = {
                                             val lower = detections.firstOrNull {
                                                 it.row == 3
@@ -536,6 +537,7 @@ class MarketHunterService : AccessibilityService() {
                                                         tapAt(
                                                             confirmX,
                                                             confirmY,
+                                                            durationMs = 50L,
                                                             afterCompleted = {
                                                                 purchaseInProgress = false
                                                                 greenAfterPurchaseSince =
