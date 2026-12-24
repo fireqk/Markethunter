@@ -296,7 +296,7 @@ class MainActivity : AppCompatActivity() {
                 )
             ).apply {
                 cornerRadius = 16f
-                setStroke(1, Color.argb(175, accent))
+                setStroke(1, Color.argb(175, Color.red(accent), Color.green(accent), Color.blue(accent)))
             }
             stateListAnimator = null
             setOnClickListener { action() }
