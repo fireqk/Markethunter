@@ -72,7 +72,7 @@ class MarketHunterService : AccessibilityService() {
     private fun tapAt(
         x: Float,
         y: Float,
-        durationMs: Long = 25L,
+        durationMs: Long = 5L,
         afterCompleted: (() -> Unit)? = null,
         afterCancelled: (() -> Unit)? = null
     ): Boolean {
@@ -574,14 +574,14 @@ class MarketHunterService : AccessibilityService() {
                                 tapAt(
                                     refreshX,
                                     refreshY,
-                                    durationMs = 25L,
+                                    durationMs = 5L,
                                     afterCompleted = {
                                         handler.postDelayed({
                                             if (!purchaseInProgress) {
                                                 tapAt(
                                                     refreshX,
                                                     refreshY,
-                                                    durationMs = 25L,
+                                                    durationMs = 5L,
                                                     afterCompleted = {
                                                         handler.postDelayed({
                                                             refreshInProgress = false
