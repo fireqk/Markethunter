@@ -103,11 +103,11 @@ class MainActivity : AppCompatActivity() {
         addSpace(content, 22)
         content.addView(sectionTitle("РАЗРЕШЕНИЯ"))
 
-        content.addView(makeButton("1.  Включить специальные возможности", gold) {
+        content.addView(permissionButton("1. Включить службу доступа") {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         })
 
-        content.addView(makeButton("2.  Разрешить отображение поверх окон", gold) {
+        content.addView(permissionButton("2. Разрешить наложение окон") {
             if (android.os.Build.VERSION.SDK_INT >= 23) {
                 val intent = Intent(
                     Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
@@ -262,6 +262,34 @@ class MainActivity : AppCompatActivity() {
         elevation = 5f
     }
 
+    private fun permissionButton(
+        text: String,
+        action: () -> Unit
+    ): TextView {
+        return TextView(this).apply {
+            this.text = text
+            textSize = 14f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(lightGold)
+            gravity = Gravity.CENTER
+            maxLines = 2
+            includeFontPadding = true
+            setPadding(12, 12, 12, 12)
+            background = PremiumTextureDrawable(
+                radius = 16f,
+                redAccent = false
+            )
+            setOnClickListener { action() }
+
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                76
+            ).apply {
+                bottomMargin = 9
+            }
+        }
+    }
+
     private fun makeButton(
         text: String,
         accent: Int,
@@ -270,8 +298,9 @@ class MainActivity : AppCompatActivity() {
         return Button(this).apply {
             this.text = text
             isAllCaps = false
-            textSize = 11f
+            textSize = 14f
             typeface = Typeface.DEFAULT_BOLD
+            backgroundTintList = null
             setTextColor(if (accent == gold) lightGold else accent)
             gravity = Gravity.CENTER
             maxLines = 2
@@ -286,7 +315,7 @@ class MainActivity : AppCompatActivity() {
 
             val params = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                62
+                76
             )
             params.bottomMargin = 9
             layoutParams = params
