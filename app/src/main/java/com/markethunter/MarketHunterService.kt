@@ -545,7 +545,7 @@ class MarketHunterService : AccessibilityService() {
                                                                 purchaseInProgress = false
                                                             }
                                                         )
-                                                    }, 10L)
+                                                    }, 20L)
                                                 } else {
                                                     Log.w(
                                                         "MarketHunter",
@@ -627,7 +627,7 @@ class MarketHunterService : AccessibilityService() {
                                             } else {
                                                 refreshInProgress = false
                                             }
-                                        }, 15L)
+                                        }, 20L)
                                     },
                                     afterCancelled = {
 
