@@ -226,6 +226,7 @@ class MarketHunterService : AccessibilityService() {
     private fun captureAndAnalyze() {
         if (captureInProgress) return
         captureInProgress = true
+        val captureStartedAt = SystemClock.elapsedRealtime()
 
         try {
             takeScreenshot(
@@ -233,6 +234,7 @@ class MarketHunterService : AccessibilityService() {
                 androidx.core.content.ContextCompat.getMainExecutor(this),
                 object : TakeScreenshotCallback {
                     override fun onSuccess(result: ScreenshotResult) {
+                        val screenshotWait = SystemClock.elapsedRealtime() - captureStartedAt
                         val hardwareBuffer = result.hardwareBuffer
                         val hardwareBitmap = Bitmap.wrapHardwareBuffer(
                             hardwareBuffer,
@@ -245,7 +247,13 @@ class MarketHunterService : AccessibilityService() {
                             return
                         }
 
+                        val copyStartedAt = SystemClock.elapsedRealtime()
                         val bitmap = hardwareBitmap.copy(Bitmap.Config.ARGB_8888, false)
+                        val copyTime = SystemClock.elapsedRealtime() - copyStartedAt
+                        Log.i(
+                            "MarketHunter",
+                            "Захват: ожидание=${screenshotWait} мс, копирование=${copyTime} мс"
+                        )
                         hardwareBitmap.recycle()
 
                         if (bitmap == null) {
