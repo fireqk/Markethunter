@@ -58,7 +58,7 @@ class MainActivity : AppCompatActivity() {
 
         val logo = TextView(this).apply {
             text = "MH"
-            textSize = 29f
+            textSize = 20f
             typeface = Typeface.create("serif", Typeface.BOLD)
             setTextColor(lightGold)
             gravity = Gravity.CENTER
@@ -285,9 +285,13 @@ class MainActivity : AppCompatActivity() {
         return Button(this).apply {
             this.text = text
             isAllCaps = false
-            textSize = 12f
+            textSize = 11f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(if (accent == gold) lightGold else accent)
+            gravity = Gravity.CENTER
+            maxLines = 2
+            minHeight = 62
+            includeFontPadding = true
             background = GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
                 intArrayOf(

@@ -28,12 +28,12 @@ class OverlayControl(
         background = GradientDrawable(
             GradientDrawable.Orientation.TL_BR,
             intArrayOf(
-                Color.parseColor("#E6252D3B"),
-                Color.parseColor("#D9141B28")
+                Color.argb(205, 238, 232, 218),
+                Color.argb(185, 218, 210, 192)
             )
         ).apply {
             cornerRadius = 20f
-            setStroke(1, Color.argb(100, 255, 255, 255))
+            setStroke(1, Color.argb(170, 255, 255, 255))
         }
         elevation = 12f
     }
@@ -41,7 +41,7 @@ class OverlayControl(
     private val status = TextView(context).apply {
         text = "MARKET HUNTER"
         textSize = 12f
-        setTextColor(Color.WHITE)
+        setTextColor(Color.rgb(45, 39, 29))
         typeface = Typeface.DEFAULT_BOLD
         letterSpacing = 0.08f
         setPadding(3, 2, 3, 12)
@@ -97,10 +97,10 @@ class OverlayControl(
             setTextColor(Color.WHITE)
             typeface = Typeface.DEFAULT_BOLD
             background = rounded(
-                Color.argb(190, Color.red(color), Color.green(color), Color.blue(color)),
+                Color.argb(65, Color.red(color), Color.green(color), Color.blue(color)),
                 14
             ).apply {
-                setStroke(1, Color.argb(125, 255, 255, 255))
+                setStroke(1, Color.argb(180, Color.red(color), Color.green(color), Color.blue(color)))
             }
             setPadding(4, 0, 4, 0)
             stateListAnimator = null
