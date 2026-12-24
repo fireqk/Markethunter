@@ -609,14 +609,14 @@ class MarketHunterService : AccessibilityService() {
                                 tapAt(
                                     refreshX,
                                     refreshY,
-                                    durationMs = 1L,
+                                    durationMs = 10L,
                                     afterCompleted = {
                                         handler.postDelayed({
                                             if (!purchaseInProgress) {
                                                 tapAt(
                                                     refreshX,
                                                     refreshY,
-                                                    durationMs = 1L,
+                                                    durationMs = 10L,
                                                     afterCompleted = {
                                                         refreshInProgress = false
                                                     },
