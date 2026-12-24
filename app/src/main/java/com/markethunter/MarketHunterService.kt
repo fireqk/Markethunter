@@ -898,6 +898,8 @@ private object StickerColorDetector {
         val targetB = 0x4E
         val toleranceSquared = 35 * 35
 
+        val pixels = IntArray(57 * 51)
+
         for (row in 0 until 3) {
             val top = firstRowTop + row * rowHeight
             val left = max(0, laneLeft)
@@ -920,25 +922,30 @@ private object StickerColorDetector {
             val sampleRight = min(w, frameRight)
             val sampleBottom = min(h, frameBottom)
 
+            val sampleWidth = sampleRight - sampleLeft
+            val sampleHeight = sampleBottom - sampleTop
+            if (sampleWidth <= 0 || sampleHeight <= 0) continue
+
+            bitmap.getPixels(
+                pixels, 0, sampleWidth,
+                sampleLeft, sampleTop,
+                sampleWidth, sampleHeight
+            )
+
             var backgroundPixels = 0
-            var totalPixels = 0
+            val totalPixels = sampleWidth * sampleHeight
 
-            for (y in sampleTop until sampleBottom) {
-                for (x in sampleLeft until sampleRight) {
-                    val color = bitmap.getPixel(x, y)
+            for (i in 0 until totalPixels) {
+                val color = pixels[i]
+                val dr = Color.red(color) - targetR
+                val dg = Color.green(color) - targetG
+                val db = Color.blue(color) - targetB
 
-                    val dr = Color.red(color) - targetR
-                    val dg = Color.green(color) - targetG
-                    val db = Color.blue(color) - targetB
+                val distanceSquared =
+                    dr * dr + dg * dg + db * db
 
-                    val distanceSquared =
-                        dr * dr + dg * dg + db * db
-
-                    if (distanceSquared <= toleranceSquared) {
-                        backgroundPixels++
-                    }
-
-                    totalPixels++
+                if (distanceSquared <= toleranceSquared) {
+                    backgroundPixels++
                 }
             }
 
