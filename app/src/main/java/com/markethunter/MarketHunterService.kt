@@ -253,7 +253,7 @@ class MarketHunterService : AccessibilityService() {
             }
 
             scheduleCapture()
-        }, 25L)
+        }, 15L)
     }
 
     private fun captureAndAnalyze() {
