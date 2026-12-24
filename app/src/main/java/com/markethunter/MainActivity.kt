@@ -35,14 +35,7 @@ class MainActivity : AppCompatActivity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(20, 26, 20, 20)
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                intArrayOf(
-                    Color.rgb(20, 18, 15),
-                    Color.rgb(5, 5, 5),
-                    Color.rgb(13, 11, 9)
-                )
-            )
+            background = PremiumTextureDrawable()
         }
 
         val scroll = ScrollView(this)
@@ -263,17 +256,7 @@ class MainActivity : AppCompatActivity() {
     private fun glassCard() = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(16, 14, 16, 14)
-        background = GradientDrawable(
-            GradientDrawable.Orientation.TL_BR,
-            intArrayOf(
-                Color.argb(125, 65, 53, 35),
-                Color.argb(85, 20, 19, 17),
-                Color.argb(110, 45, 37, 26)
-            )
-        ).apply {
-            cornerRadius = 20f
-            setStroke(1, Color.argb(155, 181, 138, 69))
-        }
+        background = PremiumTextureDrawable(radius = 20f)
         elevation = 5f
     }
 
@@ -292,16 +275,10 @@ class MainActivity : AppCompatActivity() {
             maxLines = 2
             minHeight = 62
             includeFontPadding = true
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                intArrayOf(
-                    Color.argb(105, 95, 76, 48),
-                    Color.argb(75, 24, 23, 21)
-                )
-            ).apply {
-                cornerRadius = 16f
-                setStroke(1, Color.argb(175, Color.red(accent), Color.green(accent), Color.blue(accent)))
-            }
+            background = PremiumTextureDrawable(
+                radius = 16f,
+                redAccent = accent != gold
+            )
             stateListAnimator = null
             setOnClickListener { action() }
 
