@@ -72,7 +72,7 @@ class MarketHunterService : AccessibilityService() {
     private fun tapAt(
         x: Float,
         y: Float,
-        durationMs: Long = 5L,
+        durationMs: Long = 3L,
         afterCompleted: (() -> Unit)? = null,
         afterCancelled: (() -> Unit)? = null
     ): Boolean {
@@ -220,7 +220,7 @@ class MarketHunterService : AccessibilityService() {
             }
 
             scheduleCapture()
-        }, 5L)
+        }, 3L)
     }
 
     private fun captureAndAnalyze() {
@@ -510,7 +510,7 @@ class MarketHunterService : AccessibilityService() {
                                                                 purchaseInProgress = false
                                                             }
                                                         )
-                                                    }, 20L)
+                                                    }, 7L)
                                                 } else {
                                                     Log.w(
                                                         "MarketHunter",
@@ -574,14 +574,14 @@ class MarketHunterService : AccessibilityService() {
                                 tapAt(
                                     refreshX,
                                     refreshY,
-                                    durationMs = 5L,
+                                    durationMs = 3L,
                                     afterCompleted = {
                                         handler.postDelayed({
                                             if (!purchaseInProgress) {
                                                 tapAt(
                                                     refreshX,
                                                     refreshY,
-                                                    durationMs = 5L,
+                                                    durationMs = 3L,
                                                     afterCompleted = {
                                                         handler.postDelayed({
                                                             refreshInProgress = false
