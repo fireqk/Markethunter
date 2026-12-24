@@ -7,6 +7,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.util.Log
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.LinearLayout
@@ -132,6 +133,38 @@ class OverlayControl(
         ).apply {
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
             y = 55
+        }
+
+        var startRawX = 0f
+        var startRawY = 0f
+        var startX = 0
+        var startY = 0
+
+        status.setOnTouchListener { _, event ->
+            when (event.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    startRawX = event.rawX
+                    startRawY = event.rawY
+                    startX = params.x
+                    startY = params.y
+                    true
+                }
+
+                MotionEvent.ACTION_MOVE -> {
+                    params.x = startX + (event.rawX - startRawX).toInt()
+                    params.y = startY + (event.rawY - startRawY).toInt()
+
+                    try {
+                        windowManager.updateViewLayout(panel, params)
+                    } catch (e: Exception) {
+                        logWindowError("Не удалось переместить панель", e)
+                    }
+                    true
+                }
+
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> true
+                else -> true
+            }
         }
 
         try {
