@@ -29,9 +29,9 @@ class OverlayControl(
         background = GradientDrawable(
             GradientDrawable.Orientation.TL_BR,
             intArrayOf(
-                Color.argb(145, 35, 35, 38),
-                Color.argb(125, 76, 76, 80),
-                Color.argb(145, 30, 30, 33)
+                Color.argb(130, 35, 35, 38),
+                Color.argb(110, 76, 76, 80),
+                Color.argb(130, 30, 30, 33)
             )
         ).apply {
             cornerRadius = 20f
