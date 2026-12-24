@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.RectF
+import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
@@ -40,6 +41,7 @@ class DetectionOverlay(private val context: Context) {
     private var inspectColorDetected = false
     private val buttonBoxes = mutableListOf<Box>()
     private var attached = false
+    private var lastWindowErrorLogAt = 0L
     private var sourceWidth = 0
     private var sourceHeight = 0
     private var lastRotation = -1
@@ -194,7 +196,11 @@ class DetectionOverlay(private val context: Context) {
     }
 
     fun show() {
-        if (attached) return
+        if (overlayView.isAttachedToWindow) {
+            attached = true
+            return
+        }
+        attached = false
 
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
@@ -211,8 +217,9 @@ class DetectionOverlay(private val context: Context) {
         try {
             windowManager.addView(overlayView, params)
             attached = true
-        } catch (_: Exception) {
+        } catch (e: Exception) {
             attached = false
+            logWindowError("Не удалось показать рамки", e)
         }
     }
 
@@ -254,12 +261,25 @@ class DetectionOverlay(private val context: Context) {
     }
 
     fun hide() {
-        if (attached) {
-            try {
-                windowManager.removeView(overlayView)
-            } catch (_: Exception) {
-            }
+        if (!overlayView.isAttachedToWindow) {
             attached = false
+            return
+        }
+
+        try {
+            windowManager.removeView(overlayView)
+        } catch (e: Exception) {
+            logWindowError("Не удалось скрыть рамки", e)
+        }
+
+        attached = overlayView.isAttachedToWindow
+    }
+
+    private fun logWindowError(message: String, error: Exception) {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now - lastWindowErrorLogAt >= 3000L) {
+            lastWindowErrorLogAt = now
+            Log.e("MarketHunter", message, error)
         }
     }
 }

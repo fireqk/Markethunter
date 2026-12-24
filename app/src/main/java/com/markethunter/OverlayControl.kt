@@ -5,6 +5,7 @@ import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.util.Log
 import android.view.Gravity
 import android.view.WindowManager
 import android.widget.Button
@@ -19,6 +20,7 @@ class OverlayControl(
         context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
 
     private var attached = false
+    private var lastWindowErrorLogAt = 0L
 
     private val panel = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
@@ -101,7 +103,11 @@ class OverlayControl(
         }
 
     fun show() {
-        if (attached) return
+        if (panel.isAttachedToWindow) {
+            attached = true
+            return
+        }
+        attached = false
 
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -118,8 +124,9 @@ class OverlayControl(
         try {
             windowManager.addView(panel, params)
             attached = true
-        } catch (_: Exception) {
+        } catch (e: Exception) {
             attached = false
+            logWindowError("Не удалось показать панель", e)
         }
     }
 
@@ -128,13 +135,25 @@ class OverlayControl(
     }
 
     fun hide() {
-        if (!attached) return
+        if (!panel.isAttachedToWindow) {
+            attached = false
+            return
+        }
 
         try {
             windowManager.removeView(panel)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            logWindowError("Не удалось скрыть панель", e)
         }
 
-        attached = false
+        attached = panel.isAttachedToWindow
+    }
+
+    private fun logWindowError(message: String, error: Exception) {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now - lastWindowErrorLogAt >= 3000L) {
+            lastWindowErrorLogAt = now
+            Log.e("MarketHunter", message, error)
+        }
     }
 }
