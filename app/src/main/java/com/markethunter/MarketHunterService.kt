@@ -76,6 +76,14 @@ class MarketHunterService : AccessibilityService() {
         afterCompleted: (() -> Unit)? = null,
         afterCancelled: (() -> Unit)? = null
     ): Boolean {
+        val prefs = getSharedPreferences("mh", MODE_PRIVATE)
+        if (!prefs.getBoolean("enabled", false) ||
+            prefs.getBoolean("paused", false)
+        ) {
+            afterCancelled?.invoke()
+            return false
+        }
+
         val gesturePoint = detectionOverlay?.mapPointToOverlay(x, y)
         if (gesturePoint == null) {
             Log.w("MarketHunter", "Не удалось преобразовать координаты нажатия")
@@ -200,6 +208,31 @@ class MarketHunterService : AccessibilityService() {
             if (!active) return@postDelayed
 
             val prefs = getSharedPreferences("mh", MODE_PRIVATE)
+
+            if (prefs.getBoolean("stop_requested", false)) {
+                prefs.edit()
+                    .putBoolean("stop_requested", false)
+                    .putBoolean("enabled", false)
+                    .putBoolean("paused", false)
+                    .putBoolean("show_overlay_requested", false)
+                    .apply()
+
+                refreshInProgress = false
+                purchaseInProgress = false
+                greenAfterPurchaseSince = 0L
+                purchaseGestureSent = false
+                noDetectionSince = 0L
+                blueHandTapHandled = false
+                blueHandTapInProgress = false
+                inspectCloseTapHandled = false
+                inspectCloseTapInProgress = false
+
+                control?.setStatus("ОСТАНОВЛЕНО")
+                control?.hide()
+                detectionOverlay?.hide()
+                Log.i("MarketHunter", "Сканирование остановлено из главного меню")
+            }
+
             if (prefs.getBoolean("show_overlay_requested", false)) {
                 prefs.edit().putBoolean("show_overlay_requested", false).apply()
                 if (Settings.canDrawOverlays(this)) {
@@ -617,6 +650,11 @@ class MarketHunterService : AccessibilityService() {
                             try {
                                 recognizer.process(InputImage.fromBitmap(bitmap, 0))
                                     .addOnSuccessListener { visionText ->
+                                        val prefs = getSharedPreferences("mh", MODE_PRIVATE)
+                                        if (!prefs.getBoolean("enabled", false) ||
+                                            prefs.getBoolean("paused", false)
+                                        ) return@addOnSuccessListener
+
                                         val text = visionText.text.lowercase()
                                         Log.d("MarketHunter", "OCR: $text")
 
@@ -665,6 +703,11 @@ class MarketHunterService : AccessibilityService() {
     }
 
     private fun tapBackArrow() {
+        val prefs = getSharedPreferences("mh", MODE_PRIVATE)
+        if (!prefs.getBoolean("enabled", false) ||
+            prefs.getBoolean("paused", false)
+        ) return
+
         val now = System.currentTimeMillis()
         if (now - lastBackAt < 1200L) return
 

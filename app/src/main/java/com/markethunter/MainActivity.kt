@@ -160,6 +160,8 @@ class MainActivity : AppCompatActivity() {
                 prefs.edit()
                     .putBoolean("enabled", false)
                     .putBoolean("paused", false)
+                    .putBoolean("stop_requested", true)
+                    .putBoolean("show_overlay_requested", false)
                     .apply()
                 refreshStatus()
             },
