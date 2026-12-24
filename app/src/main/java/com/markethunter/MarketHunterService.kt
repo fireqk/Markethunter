@@ -261,12 +261,6 @@ class MarketHunterService : AccessibilityService() {
                             return
                         }
 
-                        if (refreshInProgress) {
-                            bitmap.recycle()
-                            captureInProgress = false
-                            return
-                        }
-
                         val metrics = resources.displayMetrics
                         screenshotWidth = bitmap.width
                         screenshotHeight = bitmap.height
@@ -600,7 +594,7 @@ class MarketHunterService : AccessibilityService() {
                                             } else {
                                                 refreshInProgress = false
                                             }
-                                        }, 10L)
+                                        }, 15L)
                                     },
                                     afterCancelled = {
 
