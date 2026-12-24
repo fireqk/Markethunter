@@ -583,9 +583,7 @@ class MarketHunterService : AccessibilityService() {
                                                     refreshY,
                                                     durationMs = 3L,
                                                     afterCompleted = {
-                                                        handler.postDelayed({
-                                                            refreshInProgress = false
-                                                        }, 50L)
+                                                        refreshInProgress = false
                                                     },
                                                     afterCancelled = {
                                                         refreshInProgress = false
@@ -594,7 +592,7 @@ class MarketHunterService : AccessibilityService() {
                                             } else {
                                                 refreshInProgress = false
                                             }
-                                        }, 50L)
+                                        }, 20L)
                                     },
                                     afterCancelled = {
 
