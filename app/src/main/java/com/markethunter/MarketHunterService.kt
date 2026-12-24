@@ -444,7 +444,7 @@ class MarketHunterService : AccessibilityService() {
                             if (noDetectionSince == 0L) {
                                 noDetectionSince = detectionNow
                             }
-                            if (detectionNow - noDetectionSince >= 1200L) {
+                            if (detectionNow - noDetectionSince >= 1000L) {
                                 purchaseGestureSent = false
                             }
                         } else {
@@ -510,7 +510,7 @@ class MarketHunterService : AccessibilityService() {
                                                                 purchaseInProgress = false
                                                             }
                                                         )
-                                                    }, 20L)
+                                                    }, 10L)
                                                 } else {
                                                     Log.w(
                                                         "MarketHunter",
@@ -565,7 +565,6 @@ class MarketHunterService : AccessibilityService() {
                             ) {
                                 lastRefreshAt = detectionNow
                                 refreshInProgress = true
-                                detectionOverlay?.setBoxesVisible(false)
 
                                 Log.i(
                                     "MarketHunter",
@@ -585,23 +584,20 @@ class MarketHunterService : AccessibilityService() {
                                                     durationMs = 50L,
                                                     afterCompleted = {
                                                         handler.postDelayed({
-                                                            detectionOverlay?.setBoxesVisible(true)
                                                             refreshInProgress = false
                                                         }, 50L)
                                                     },
                                                     afterCancelled = {
-                                                        detectionOverlay?.setBoxesVisible(true)
                                                         refreshInProgress = false
                                                     }
                                                 )
                                             } else {
-                                                detectionOverlay?.setBoxesVisible(true)
                                                 refreshInProgress = false
                                             }
-                                        }, 100L)
+                                        }, 50L)
                                     },
                                     afterCancelled = {
-                                        detectionOverlay?.setBoxesVisible(true)
+
                                         refreshInProgress = false
                                     }
                                 )
