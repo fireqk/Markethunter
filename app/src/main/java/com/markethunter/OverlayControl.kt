@@ -176,6 +176,10 @@ class OverlayControl(
         }
     }
 
+    fun setCaptureHidden(hidden: Boolean) {
+        panel.alpha = if (hidden) 0f else 1f
+    }
+
     fun setStatus(text: String) {
         status.text = "MARKET HUNTER • $text"
     }
