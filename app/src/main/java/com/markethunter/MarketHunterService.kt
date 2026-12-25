@@ -33,6 +33,8 @@ class MarketHunterService : AccessibilityService() {
     private var active = false
     private var captureInProgress = false
     private var lensTestSaved = false
+    private var lensCleanTestStarted = false
+    private var lensCleanTestPending = false
     private var lastDetectionFinishedAt = 0L
     private var lastOcrAt = 0L
     private var ocrInProgress = false
@@ -261,6 +263,22 @@ class MarketHunterService : AccessibilityService() {
 
     private fun captureAndAnalyze() {
         if (captureInProgress) return
+
+        if (!lensCleanTestStarted) {
+            lensCleanTestStarted = true
+            control?.setCaptureHidden(true)
+            handler.postDelayed({
+                lensCleanTestPending = true
+            }, 120L)
+            return
+        }
+
+        if (!lensCleanTestPending && !lensTestSaved) return
+
+        if (lensCleanTestPending) {
+            lensCleanTestPending = false
+        }
+
         captureInProgress = true
         val captureStartedAt = SystemClock.elapsedRealtime()
 
@@ -270,6 +288,7 @@ class MarketHunterService : AccessibilityService() {
                 androidx.core.content.ContextCompat.getMainExecutor(this),
                 object : TakeScreenshotCallback {
                     override fun onSuccess(result: ScreenshotResult) {
+                        control?.setCaptureHidden(false)
                         val screenshotWait = SystemClock.elapsedRealtime() - captureStartedAt
                         val hardwareBuffer = result.hardwareBuffer
                         val hardwareBitmap = Bitmap.wrapHardwareBuffer(
@@ -279,6 +298,8 @@ class MarketHunterService : AccessibilityService() {
                         hardwareBuffer.close()
 
                         if (hardwareBitmap == null) {
+                            lensTestSaved = true
+                            control?.setCaptureHidden(false)
                             captureInProgress = false
                             return
                         }
@@ -293,6 +314,8 @@ class MarketHunterService : AccessibilityService() {
                         hardwareBitmap.recycle()
 
                         if (bitmap == null) {
+                            lensTestSaved = true
+                            control?.setCaptureHidden(false)
                             captureInProgress = false
                             return
                         }
@@ -327,6 +350,8 @@ class MarketHunterService : AccessibilityService() {
                                 }
                             } catch (e: Exception) {
                                 Log.e("MarketHunter", "Ошибка сохранения тестового снимка", e)
+                            } finally {
+                                lensTestSaved = true
                             }
                         }
 
@@ -729,12 +754,16 @@ class MarketHunterService : AccessibilityService() {
                     }
 
                     override fun onFailure(errorCode: Int) {
+                        lensTestSaved = true
+                        control?.setCaptureHidden(false)
                         Log.w("MarketHunter", "Screenshot failed: $errorCode")
                         captureInProgress = false
                     }
                 }
             )
         } catch (e: Exception) {
+            lensTestSaved = true
+            control?.setCaptureHidden(false)
             Log.e("MarketHunter", "Ошибка создания скриншота", e)
             captureInProgress = false
         }
