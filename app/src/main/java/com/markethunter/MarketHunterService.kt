@@ -582,7 +582,7 @@ class MarketHunterService : AccessibilityService() {
                             !blueHandTapInProgress &&
                             !errorButtonVisible &&
                             upperForRefresh != null &&
-                            detectionNow - lastRefreshAt >= 4000L
+                            detectionNow - lastRefreshAt >= 3500L
                         ) {
                             val upperCenterX =
                                 (upperForRefresh.left + upperForRefresh.right) / 2f
@@ -600,7 +600,7 @@ class MarketHunterService : AccessibilityService() {
 
                                 Log.i(
                                     "MarketHunter",
-                                    "Плановое обновление через 4 секунды: X=${refreshX.toInt()}, Y=${refreshY.toInt()}"
+                                    "Плановое обновление через 3,5 секунды: X=${refreshX.toInt()}, Y=${refreshY.toInt()}"
                                 )
 
                                 tapAt(
