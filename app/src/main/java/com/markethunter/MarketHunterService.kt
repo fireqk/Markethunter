@@ -249,7 +249,7 @@ class MarketHunterService : AccessibilityService() {
             }
 
             scheduleCapture()
-        }, 10L)
+        }, 12L)
     }
 
     private fun captureAndAnalyze() {
@@ -542,7 +542,7 @@ class MarketHunterService : AccessibilityService() {
                                                                 purchaseInProgress = false
                                                             }
                                                         )
-                                                    }, 20L)
+                                                    }, 8L)
                                                 } else {
                                                     Log.w(
                                                         "MarketHunter",
