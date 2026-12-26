@@ -25,12 +25,12 @@ class LensBackground : Drawable() {
     private val rimPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 1.2f
-        color = Color.argb(175, 220, 235, 250)
+        color = Color.argb(131, 220, 235, 250)
     }
     private val innerRimPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 0.7f
-        color = Color.argb(55, 225, 240, 255)
+        color = Color.argb(41, 225, 240, 255)
     }
     private val reflectionPath = Path()
     private var drawableAlpha = 255
@@ -48,9 +48,9 @@ class LensBackground : Drawable() {
         fillPaint.shader = LinearGradient(
             rect.left, rect.top, rect.right, rect.bottom,
             intArrayOf(
-                Color.argb(205, 65, 83, 105),
-                Color.argb(188, 31, 43, 59),
-                Color.argb(205, 17, 25, 38)
+                Color.argb(154, 65, 83, 105),
+                Color.argb(141, 31, 43, 59),
+                Color.argb(154, 17, 25, 38)
             ),
             floatArrayOf(0f, 0.48f, 1f),
             Shader.TileMode.CLAMP
@@ -64,8 +64,8 @@ class LensBackground : Drawable() {
             rect.top + rect.height() * 0.05f,
             glowRadius,
             intArrayOf(
-                Color.argb(105, 205, 230, 255),
-                Color.argb(35, 135, 180, 225),
+                Color.argb(79, 205, 230, 255),
+                Color.argb(26, 135, 180, 225),
                 Color.argb(0, 100, 145, 195)
             ),
             floatArrayOf(0f, 0.48f, 1f),
@@ -88,8 +88,8 @@ class LensBackground : Drawable() {
             rect.left, rect.top, rect.right, rect.bottom,
             intArrayOf(
                 Color.argb(0, 235, 245, 255),
-                Color.argb(34, 235, 245, 255),
-                Color.argb(7, 235, 245, 255),
+                Color.argb(26, 235, 245, 255),
+                Color.argb(5, 235, 245, 255),
                 Color.argb(0, 235, 245, 255)
             ),
             null,
