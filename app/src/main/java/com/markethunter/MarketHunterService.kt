@@ -7,8 +7,6 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Rect
 import android.graphics.Path
-import android.content.ContentValues
-import android.provider.MediaStore
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -323,40 +321,7 @@ class MarketHunterService : AccessibilityService() {
                             return
                         }
 
-                        if (!lensTestSaved) {
-                            try {
-                                val values = ContentValues().apply {
-                                    put(MediaStore.Images.Media.DISPLAY_NAME, "lens_test.png")
-                                    put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-                                    put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/MarketHunter")
-                                    put(MediaStore.Images.Media.IS_PENDING, 1)
-                                }
-                                val uri = contentResolver.insert(
-                                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-                                    values
-                                ) ?: throw Exception("Не удалось создать файл снимка")
-
-                                val compressed = contentResolver.openOutputStream(uri)?.use {
-                                    bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
-                                } ?: false
-
-                                if (compressed) {
-                                    val ready = ContentValues().apply {
-                                        put(MediaStore.Images.Media.IS_PENDING, 0)
-                                    }
-                                    contentResolver.update(uri, ready, null, null)
-                                    lensTestSaved = true
-                                    Log.i("MarketHunter", "Тестовый снимок сохранён в Pictures/MarketHunter")
-                                } else {
-                                    contentResolver.delete(uri, null, null)
-                                    Log.e("MarketHunter", "Не удалось записать тестовый снимок")
-                                }
-                            } catch (e: Exception) {
-                                Log.e("MarketHunter", "Ошибка сохранения тестового снимка", e)
-                            } finally {
-                                lensTestSaved = true
-                            }
-                        }
+                        lensTestSaved = true
 
                         val metrics = resources.displayMetrics
                         screenshotWidth = bitmap.width
