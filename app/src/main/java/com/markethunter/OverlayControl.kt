@@ -23,6 +23,8 @@ class OverlayControl(
     private var attached = false
     private var lastWindowErrorLogAt = 0L
 
+    private val lensBackground = LensBackground()
+
     private val panel = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(16, 13, 16, 13)
@@ -174,6 +176,25 @@ class OverlayControl(
             attached = false
             logWindowError("Не удалось показать панель", e)
         }
+    }
+
+    fun setLensImage(bitmap: android.graphics.Bitmap) {
+        lensBackground.setImage(bitmap)
+        panel.background = lensBackground
+    }
+
+    fun getPanelBounds(): android.graphics.Rect? {
+        if (!panel.isAttachedToWindow || panel.width <= 0 || panel.height <= 0) {
+            return null
+        }
+        val location = IntArray(2)
+        panel.getLocationOnScreen(location)
+        return android.graphics.Rect(
+            location[0],
+            location[1],
+            location[0] + panel.width,
+            location[1] + panel.height
+        )
     }
 
     fun setCaptureHidden(hidden: Boolean) {
