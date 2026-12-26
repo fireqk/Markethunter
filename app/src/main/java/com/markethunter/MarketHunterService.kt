@@ -542,7 +542,7 @@ class MarketHunterService : AccessibilityService() {
                                                                 purchaseInProgress = false
                                                             }
                                                         )
-                                                    }, 8L)
+                                                    }, 3L)
                                                 } else {
                                                     Log.w(
                                                         "MarketHunter",
