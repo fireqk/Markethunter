@@ -68,7 +68,7 @@ class MarketHunterService : AccessibilityService() {
     private fun tapAt(
         x: Float,
         y: Float,
-        durationMs: Long = 30L,
+        durationMs: Long = 1L,
         afterCompleted: (() -> Unit)? = null,
         afterCancelled: (() -> Unit)? = null
     ): Boolean {
@@ -249,7 +249,7 @@ class MarketHunterService : AccessibilityService() {
             }
 
             scheduleCapture()
-        }, 15L)
+        }, 10L)
     }
 
     private fun captureAndAnalyze() {
@@ -501,7 +501,7 @@ class MarketHunterService : AccessibilityService() {
                                     purchaseGestureSent = tapAt(
                                         targetX,
                                         targetY,
-                                        durationMs = 30L,
+                                        durationMs = 1L,
                                         afterCompleted = {
                                             val lower = detections.firstOrNull {
                                                 it.row == 3
@@ -532,7 +532,7 @@ class MarketHunterService : AccessibilityService() {
                                                         tapAt(
                                                             confirmX,
                                                             confirmY,
-                                                            durationMs = 30L,
+                                                            durationMs = 1L,
                                                             afterCompleted = {
                                                                 purchaseInProgress = false
                                                                 greenAfterPurchaseSince =
