@@ -30,11 +30,6 @@ class MarketHunterService : AccessibilityService() {
     private var lastBackAt = 0L
     private var active = false
     private var captureInProgress = false
-    private var lensTestSaved = false
-    private var lensCleanTestStarted = false
-    private var lensCleanTestPending = false
-    private var lensPanelBounds: Rect? = null
-    private var lensTextureSet = false
     private var lastDetectionFinishedAt = 0L
     private var lastOcrAt = 0L
     private var ocrInProgress = false
@@ -52,10 +47,6 @@ class MarketHunterService : AccessibilityService() {
     private var inspectCloseTapHandled = false
     private var inspectCloseTapInProgress = false
     private var inspectCloseAbsentFrames = 0
-    private var screenshotWidth = 0
-    private var screenshotHeight = 0
-    private var displayWidth = 0
-    private var displayHeight = 0
 
     private fun hasExactHandColor(bitmap: Bitmap): Boolean {
         val centerX = 25
@@ -264,22 +255,6 @@ class MarketHunterService : AccessibilityService() {
     private fun captureAndAnalyze() {
         if (captureInProgress) return
 
-        if (!lensCleanTestStarted) {
-            lensPanelBounds = control?.getPanelBounds()
-            lensCleanTestStarted = true
-            control?.setCaptureHidden(true)
-            handler.postDelayed({
-                lensCleanTestPending = true
-            }, 120L)
-            return
-        }
-
-        if (!lensCleanTestPending && !lensTestSaved) return
-
-        if (lensCleanTestPending) {
-            lensCleanTestPending = false
-        }
-
         captureInProgress = true
         val captureStartedAt = SystemClock.elapsedRealtime()
 
@@ -289,7 +264,6 @@ class MarketHunterService : AccessibilityService() {
                 androidx.core.content.ContextCompat.getMainExecutor(this),
                 object : TakeScreenshotCallback {
                     override fun onSuccess(result: ScreenshotResult) {
-                        control?.setCaptureHidden(false)
                         val screenshotWait = SystemClock.elapsedRealtime() - captureStartedAt
                         val hardwareBuffer = result.hardwareBuffer
                         val hardwareBitmap = Bitmap.wrapHardwareBuffer(
@@ -299,8 +273,6 @@ class MarketHunterService : AccessibilityService() {
                         hardwareBuffer.close()
 
                         if (hardwareBitmap == null) {
-                            lensTestSaved = true
-                            control?.setCaptureHidden(false)
                             captureInProgress = false
                             return
                         }
@@ -315,73 +287,13 @@ class MarketHunterService : AccessibilityService() {
                         hardwareBitmap.recycle()
 
                         if (bitmap == null) {
-                            lensTestSaved = true
-                            control?.setCaptureHidden(false)
                             captureInProgress = false
                             return
                         }
 
-                        lensTestSaved = true
 
                         val metrics = resources.displayMetrics
-                        screenshotWidth = bitmap.width
-                        screenshotHeight = bitmap.height
-                        displayWidth = metrics.widthPixels
-                        displayHeight = metrics.heightPixels
 
-                        if (!lensTextureSet) {
-                            try {
-                                val bounds = lensPanelBounds
-                                    ?: control?.getPanelBounds()?.also {
-                                        lensPanelBounds = it
-                                    }
-                                if (bounds != null && displayWidth > 0 && displayHeight > 0) {
-                                    val left = (bounds.left.toFloat() * screenshotWidth / displayWidth).toInt().coerceIn(0, screenshotWidth - 1)
-                                    val top = (bounds.top.toFloat() * screenshotHeight / displayHeight).toInt().coerceIn(0, screenshotHeight - 1)
-                                    val right = (bounds.right.toFloat() * screenshotWidth / displayWidth).toInt().coerceIn(left + 1, screenshotWidth)
-                                    val bottom = (bounds.bottom.toFloat() * screenshotHeight / displayHeight).toInt().coerceIn(top + 1, screenshotHeight)
-
-                                    val cropped = Bitmap.createBitmap(
-                                        bitmap,
-                                        left,
-                                        top,
-                                        right - left,
-                                        bottom - top
-                                    )
-                                    val textureSource = if (cropped === bitmap) {
-                                        cropped.copy(Bitmap.Config.ARGB_8888, false)
-                                    } else {
-                                        cropped
-                                    }
-                                    val texture = if (
-                                        textureSource.width != bounds.width() ||
-                                        textureSource.height != bounds.height()
-                                    ) {
-                                        Bitmap.createScaledBitmap(
-                                            textureSource,
-                                            bounds.width(),
-                                            bounds.height(),
-                                            true
-                                        ).also {
-                                            if (it !== textureSource) textureSource.recycle()
-                                        }
-                                    } else {
-                                        textureSource
-                                    }
-
-                                    val targetControl = control
-                                    if (targetControl != null) {
-                                        targetControl.setLensImage(texture)
-                                        lensTextureSet = true
-                                        Log.i("MarketHunter", "Текстура линзы установлена: ${texture.width}x${texture.height}")
-                                    } else {
-                                        texture.recycle()
-                                    }
-                                }
-                            } catch (e: Exception) {
-                                Log.e("MarketHunter", "Не удалось создать текстуру линзы", e)
-                            }
-                        }
                         Log.i(
                             "MarketHunter",
                             "Размеры: screenshot=${bitmap.width}x${bitmap.height}, display=${metrics.widthPixels}x${metrics.heightPixels}, rotation=${getSystemService(android.hardware.display.DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)?.rotation}"
@@ -776,16 +688,12 @@ class MarketHunterService : AccessibilityService() {
                     }
 
                     override fun onFailure(errorCode: Int) {
-                        lensTestSaved = true
-                        control?.setCaptureHidden(false)
                         Log.w("MarketHunter", "Screenshot failed: $errorCode")
                         captureInProgress = false
                     }
                 }
             )
         } catch (e: Exception) {
-            lensTestSaved = true
-            control?.setCaptureHidden(false)
             Log.e("MarketHunter", "Ошибка создания скриншота", e)
             captureInProgress = false
         }

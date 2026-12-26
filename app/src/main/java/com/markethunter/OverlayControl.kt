@@ -28,17 +28,7 @@ class OverlayControl(
     private val panel = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(16, 13, 16, 13)
-        background = GradientDrawable(
-            GradientDrawable.Orientation.TL_BR,
-            intArrayOf(
-                Color.argb(130, 35, 35, 38),
-                Color.argb(110, 76, 76, 80),
-                Color.argb(130, 30, 30, 33)
-            )
-        ).apply {
-            cornerRadius = 20f
-            setStroke(1, Color.argb(190, 215, 215, 220))
-        }
+        background = lensBackground
         elevation = 12f
     }
 
@@ -176,29 +166,6 @@ class OverlayControl(
             attached = false
             logWindowError("Не удалось показать панель", e)
         }
-    }
-
-    fun setLensImage(bitmap: android.graphics.Bitmap) {
-        lensBackground.setImage(bitmap)
-        panel.background = lensBackground
-    }
-
-    fun getPanelBounds(): android.graphics.Rect? {
-        if (!panel.isAttachedToWindow || panel.width <= 0 || panel.height <= 0) {
-            return null
-        }
-        val location = IntArray(2)
-        panel.getLocationOnScreen(location)
-        return android.graphics.Rect(
-            location[0],
-            location[1],
-            location[0] + panel.width,
-            location[1] + panel.height
-        )
-    }
-
-    fun setCaptureHidden(hidden: Boolean) {
-        panel.alpha = if (hidden) 0f else 1f
     }
 
     fun setStatus(text: String) {
